@@ -21,6 +21,10 @@ float_centered({ title = "^(Open File|Save File|Save As|Open Folder|Select a Fil
                "(monitor_w*0.55)", "(monitor_h*0.65)")
 float_centered({ class = "^(org.kde.dolphin)$", title = "^(Copying|Moving|Deleting).*" })
 
+-- Terminal popups launched from the bar (nmtui, bluetoothctl, htop) use
+-- `ghostty --class=tui.float`, so they float instead of tiling.
+float_centered({ class = "^(tui\\.float)$" }, "(monitor_w*0.50)", "(monitor_h*0.60)")
+
 -- ── Picture-in-picture: small, pinned, bottom-right ───────────────────
 local pip = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" }
 hl.window_rule({ match = pip, float = true })

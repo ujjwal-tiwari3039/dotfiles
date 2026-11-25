@@ -1,0 +1,123 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  CYBER MACHINE // waybar style                                    ║
+   ║  GTK3 CSS (a subset of web CSS: no ::before/content, no grid).    ║
+   ║  Colors come from the central theme; NEVER hardcode a hex here.   ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+@import "../theme/out/colors.css";   /* @bg, @fg, @primary, @secondary, @ok, @warn, @crit ... */
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    border-radius: 0;       /* sharp edges, everywhere */
+    min-height: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: @bg;
+    color: @fg;
+    border-bottom: 1px solid alpha(@primary, 0.45);   /* thin neon underline */
+}
+
+tooltip {
+    background: @bg-alt;
+    border: 1px solid @primary;
+}
+tooltip label { color: @fg; }
+
+/* Every module: same padding; right side gets thin vertical dividers */
+.modules-left > widget > *,
+.modules-center > widget > *,
+.modules-right > widget > * {
+    padding: 0 10px;
+    margin: 0;
+}
+.modules-right > widget > * {
+    border-left: 1px solid @border;
+}
+
+/* ── LEFT ─────────────────────────────────────────────────────────── */
+#custom-logo {
+    background: @primary;
+    color: @bg;
+    font-weight: 800;
+    padding: 0 12px;
+}
+
+#workspaces { padding: 0 4px; }
+#workspaces button {
+    padding: 0 6px;
+    margin: 3px 1px;
+    color: @fg-muted;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: none;                     /* instant = snappy */
+}
+#workspaces button.empty   { color: @fg-muted; }
+#workspaces button:not(.empty) { color: @fg-dim; border-color: @border; }   /* has windows */
+#workspaces button.active  {              /* inverted block, like a terminal selection */
+    background: @primary;
+    color: @bg;
+    border-color: @primary;
+}
+#workspaces button.urgent  { background: @secondary; color: @bg; border-color: @secondary; }
+#workspaces button:hover   { background: @surface-hi; color: @primary; border-color: @primary; }
+
+#window { color: @fg-dim; }
+
+/* ── CENTER ───────────────────────────────────────────────────────── */
+#clock { color: @primary; letter-spacing: 1px; }
+
+/* ── RIGHT ────────────────────────────────────────────────────────── */
+#mpris          { color: @secondary; }
+#mpris.paused   { color: @fg-dim; }
+
+#custom-recording {
+    background: @crit;
+    color: @bg;
+    font-weight: 800;
+}
+#custom-recording.blink { background: alpha(@crit, 0.55); }
+
+/* HUD group: one box, inner modules without dividers */
+#hud { border-left: 1px solid @border; padding: 0 10px; }
+#hud > widget > * { padding: 0; border: none; }
+#cpu, #memory, #temperature { color: @ok; }
+#cpu.warning,    #memory.warning                { color: @warn; }
+#cpu.critical,   #memory.critical               { color: @crit; }
+#temperature.warning  { color: @warn; }   /* from warning-threshold in config */
+#temperature.critical { color: @crit; }
+
+#pulseaudio       { color: @fg; }
+#pulseaudio.muted { color: @fg-muted; }
+#backlight        { color: @fg; }
+
+#network          { color: @primary; }
+#network.disconnected, #network.disabled { color: @warn; }
+
+#bluetooth            { color: @fg-dim; }
+#bluetooth.connected  { color: @primary; }
+#bluetooth.off, #bluetooth.disabled { color: @fg-muted; }
+
+#battery              { color: @ok; }
+#battery.charging, #battery.plugged { color: @primary; }
+#battery.warning:not(.charging)     { color: @warn; }
+#battery.critical:not(.charging)    {
+    color: @bg;
+    background: @crit;
+    animation: blink 0.8s steps(1) infinite;   /* hard on/off, no fade */
+}
+@keyframes blink { 50% { background: @bg; color: @crit; } }
+
+#tray { padding: 0 8px; }
+#tray > .needs-attention { background: @secondary; }
+
+#custom-power {
+    color: @crit;
+    padding: 0 12px;
+}
+#custom-power:hover { background: @crit; color: @bg; }

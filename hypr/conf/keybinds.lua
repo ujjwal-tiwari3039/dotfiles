@@ -89,6 +89,10 @@ hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("special"), { description =
 hl.bind("SUPER + ALT + S", hl.dsp.window.move({ workspace = "special:special", follow = false }),
     { description = "Workspace: Send window to scratchpad" })
 
+-- ═════════════════════════════════ BAR ════════════════════════════════
+-- SIGUSR1 = waybar's built-in "toggle visibility" signal
+hl.bind("SUPER + J", exec("pkill -SIGUSR1 -x waybar"), { description = "Shell: Toggle bar" })
+
 -- ═══════════════════════════════ SCREEN ═══════════════════════════════
 -- Zoom: magnify around the cursor (handy for presentations)
 local function zoom(delta)

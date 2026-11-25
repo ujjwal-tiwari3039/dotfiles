@@ -1,0 +1,185 @@
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  CYBER MACHINE // waybar layout                                   ║
+// ║  Layout & behavior live here; looks live in style.css.            ║
+// ║  Module docs: man waybar-<module>   (e.g. man waybar-battery)     ║
+// ║  Reload: save style.css (auto) or `pkill -SIGUSR2 waybar`         ║
+// ╚══════════════════════════════════════════════════════════════════╝
+{
+    "layer": "top",            // draw above windows
+    "position": "top",
+    "height": 26,
+    "spacing": 0,              // gaps between modules handled in CSS
+    "reload_style_on_change": true,
+
+    // ── Module order ──────────────────────────────────────────────────
+    "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window", "mpris"],
+    "modules-center": ["clock"],
+    "modules-right":  [
+        "custom/recording",
+        "group/hud",                       // CPU // MEM // TEMP
+        "pulseaudio", "backlight",
+        "network#wifi", "network#eth", "bluetooth",
+        "battery", "tray", "custom/power"
+    ],
+
+    // ── LEFT ──────────────────────────────────────────────────────────
+    "custom/logo": {
+        "format": "◢◤ SUGRX",
+        "tooltip": false,
+        "on-click": "pkill -x rofi || rofi -show drun"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        // zero-padded numbers look like a terminal readout
+        "format-icons": {
+            "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
+            "6": "06", "7": "07", "8": "08", "9": "09", "10": "10",
+            "special": "SP", "default": "··"
+        },
+        "persistent-workspaces": { "*": 5 },   // always show 1-5
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
+    },
+
+    "hyprland/window": {
+        "format": "▸ {title}",
+        "max-length": 40,
+        "separate-outputs": true,
+        "rewrite": { "▸ ": "" }               // hide when no window is focused
+    },
+
+    // ── CENTER ────────────────────────────────────────────────────────
+    "clock": {
+        "interval": 1,
+        "format": "[ {:%H:%M:%S // %Y-%m-%d} ]",
+        "format-alt": "[ {:%A // W%V // %d %B %Y} ]",   // click to toggle
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "format": {
+                "today":  "<span color='#00f0ff'><b><u>{}</u></b></span>",
+                "weeks":  "<span color='#6b7a90'>W{}</span>",
+                "weekdays": "<span color='#ff2bd6'>{}</span>"
+            }
+        }
+    },
+
+    // ── RIGHT ─────────────────────────────────────────────────────────
+    "mpris": {
+        // {dynamic} joins only the fields that exist (no "‖ - " when artist is empty)
+        "format": "▸ {dynamic}",
+        "format-paused": "‖ {dynamic}",
+        "dynamic-order": ["artist", "title"],
+        "dynamic-separator": " - ",
+        "max-length": 44,
+        "ignored-players": ["plasma-browser-integration"],
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    // Shows "● REC" only while wf-recorder is running (script prints nothing otherwise)
+    "custom/recording": {
+        "exec": "~/.config/waybar/scripts/recording.sh",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "pkill -INT -x wf-recorder"   // click to stop recording
+    },
+
+    // Three modules visually merged into one HUD readout
+    "group/hud": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory", "temperature"]
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "CPU {usage:>2}%",
+        "states": { "warning": 70, "critical": 90 },
+        "on-click": "ghostty --class=tui.float -e htop"
+    },
+    "memory": {
+        "interval": 3,
+        "format": " // MEM {used:0.1f}G",
+        "tooltip-format": "RAM  {used:0.1f}G / {total:0.1f}G\nSWAP {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+        "states": { "warning": 75, "critical": 90 }
+    },
+    "temperature": {
+        // by device path: hwmonN numbers change between boots, this doesn't
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",       // "Package id 0" = whole CPU
+        "warning-threshold": 75,
+        "critical-threshold": 90,
+        "format": " // TEMP {temperatureC}°C",
+        "interval": 3
+    },
+
+    "pulseaudio": {
+        "format": "VOL {volume}%",
+        "format-muted": "VOL MUTE",
+        "format-bluetooth": "VOL {volume}% BT",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "max-volume": 150
+    },
+
+    "backlight": {
+        "device": "nvidia_wmi_ec_backlight",
+        "format": "BRI {percent}%",
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl set 5%-"
+    },
+
+    // Two network modules pinned to real interfaces, so the Cloudflare WARP
+    // tunnel never shows up as "the" connection.
+    "network#wifi": {
+        "interface": "wlo1",
+        "format-wifi": "NET {essid} {signalStrength}%",
+        "format-disconnected": "NET OFFLINE",
+        "format-disabled": "NET OFF",
+        "tooltip-format-wifi": "{essid} // {frequency}GHz\n{ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
+        "interval": 3,
+        "on-click": "ghostty --class=tui.float -e nmtui",
+        "on-click-right": "nm-connection-editor"
+    },
+    "network#eth": {
+        "interface": "enp108s0",
+        "format-ethernet": "ETH {ipaddr}",
+        "format-disconnected": "",                // hidden when unplugged
+        "tooltip-format": "{ifname} // {ipaddr}/{cidr}"
+    },
+
+    "bluetooth": {
+        "format": "BT ON",
+        "format-off": "BT OFF",
+        "format-disabled": "BT OFF",
+        "format-connected": "BT {device_alias}",
+        "format-connected-battery": "BT {device_alias} {device_battery_percentage}%",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias} // {device_address}",
+        "on-click": "ghostty --class=tui.float -e bluetoothctl",
+        "on-click-right": "bluetoothctl power toggle 2>/dev/null || (bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on)"
+    },
+
+    "battery": {
+        "bat": "BAT0",
+        "interval": 10,
+        "states": { "warning": 20, "critical": 10 },
+        "format": "BAT {capacity}%",
+        "format-charging": "BAT {capacity}% ▴",
+        "format-plugged": "BAT {capacity}% ⏚",
+        "format-discharging": "BAT {capacity}% ▾",
+        "tooltip-format": "{timeTo} // {power:0.1f}W"
+    },
+
+    "tray": { "icon-size": 14, "spacing": 8 },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip-format": "POWER MENU",
+        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+    }
+}
