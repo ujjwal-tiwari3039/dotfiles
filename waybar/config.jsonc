@@ -19,7 +19,7 @@
         "group/hud",                       // CPU // MEM // TEMP
         "pulseaudio", "backlight",
         "network#wifi", "network#eth", "bluetooth",
-        "battery", "tray", "custom/power"
+        "battery", "custom/notification", "tray", "custom/power"
     ],
 
     // ── LEFT ──────────────────────────────────────────────────────────
@@ -173,6 +173,27 @@
         "format-plugged": "BAT {capacity}% ⏚",
         "format-discharging": "BAT {capacity}% ▾",
         "tooltip-format": "{timeTo} // {power:0.1f}W"
+    },
+
+    // Notification count + DND state, live from swaync. Click = control center.
+    "custom/notification": {
+        "exec": "swaync-client -swb",          // -swb: subscribe, waybar JSON format
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "NOTIF 0",
+            "notification": "NOTIF ●",
+            "dnd-none": "DND",
+            "dnd-notification": "DND ●",
+            "inhibited-none": "NOTIF 0",
+            "inhibited-notification": "NOTIF ●",
+            "dnd-inhibited-none": "DND",
+            "dnd-inhibited-notification": "DND ●"
+        },
+        "tooltip": true,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh dnd"
     },
 
     "tray": { "icon-size": 14, "spacing": 8 },

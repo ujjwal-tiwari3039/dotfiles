@@ -11,7 +11,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent") -- password prompts for admin actions
     hl.exec_cmd("awww-daemon")                -- wallpaper daemon         (phase 6 configures it)
     hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)
-    hl.exec_cmd("swaync")                     -- notifications            (phase 4 restyles it)
+    hl.exec_cmd("swaync")                     -- notifications + control center (Super+N)
+    hl.exec_cmd("swayosd-server")             -- volume/brightness popups (OSD)
     hl.exec_cmd("nm-applet --indicator")      -- Wi-Fi tray icon
 
     -- Clipboard history: store every copied text / image in cliphist's database

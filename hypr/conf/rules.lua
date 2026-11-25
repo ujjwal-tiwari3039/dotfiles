@@ -52,3 +52,8 @@ hl.workspace_rule({ workspace = "special:special", gaps_out = 40 })
 -- ── Layers: screenshot selection & color picker must appear instantly ─
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true })  -- slurp
 hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
+
+-- Control center slides in from the right edge; popups slide too.
+hl.layer_rule({ match = { namespace = "swaync-control-center" }, animation = "slide right" })
+hl.layer_rule({ match = { namespace = "swaync-notification-window" }, animation = "slide right" })
+hl.layer_rule({ match = { namespace = "swayosd" }, no_anim = true })   -- OSD must feel instant

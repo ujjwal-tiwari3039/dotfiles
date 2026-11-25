@@ -113,6 +113,11 @@ tooltip label { color: @fg; }
 }
 @keyframes blink { 50% { background: @bg; color: @crit; } }
 
+#custom-notification                  { color: @fg-dim; }
+#custom-notification.notification     { color: @primary; }
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification { color: @secondary; }
+
 #tray { padding: 0 8px; }
 #tray > .needs-attention { background: @secondary; }
 

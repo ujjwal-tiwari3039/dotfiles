@@ -1,0 +1,5 @@
+# swayosd server settings (popups on volume / brightness keys)
+[server]
+max_volume = 150      # allow boosting to 150% like our keybinds
+show_percentage = true
+top_margin = 0.85     # 0 = top, 1 = bottom; sits near the bottom of the screen

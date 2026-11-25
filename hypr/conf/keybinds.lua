@@ -96,6 +96,12 @@ hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("special"), { description =
 hl.bind("SUPER + ALT + S", hl.dsp.window.move({ workspace = "special:special", follow = false }),
     { description = "Workspace: Send window to scratchpad" })
 
+-- ═══════════════════════ CONTROL CENTER / NOTIFICATIONS ═══════════════
+hl.bind("SUPER + N",        exec("swaync-client -t -sw"),          { description = "Shell: Control center" })
+hl.bind("CTRL + SUPER + N", exec(scripts .. "toggle.sh dnd"),      { description = "Shell: Do not disturb" })
+hl.bind("SUPER + ALT + N",  exec(scripts .. "toggle.sh night"),    { description = "Shell: Night light" })
+hl.bind("SUPER + ALT + SHIFT + N", exec("swaync-client -C -sw"),   { description = "Shell: Clear notifications" })
+
 -- ═════════════════════════════════ BAR ════════════════════════════════
 -- SIGUSR1 = waybar's built-in "toggle visibility" signal
 hl.bind("SUPER + J", exec("pkill -SIGUSR1 -x waybar"), { description = "Shell: Toggle bar" })
@@ -125,21 +131,23 @@ hl.bind("SUPER + ALT + R",   exec(scripts .. "record.sh screen audio"), { descri
 
 -- ═══════════════════════════ MEDIA / HARDWARE ═════════════════════════
 -- locked = works on the lock screen; repeating = hold to keep changing
-local hw = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume",  exec("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), hw)
-hl.bind("XF86AudioLowerVolume",  exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), hw)
-hl.bind("XF86MonBrightnessUp",   exec("brightnessctl set 5%+"), hw)
-hl.bind("XF86MonBrightnessDown", exec("brightnessctl set 5%-"), hw)
-hl.bind("XF86AudioMute",    exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),   { locked = true })
-hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+-- osd.sh changes the value AND shows the on-screen popup (swayosd).
+local hw  = { locked = true, repeating = true }
+local osd = scripts .. "osd.sh "
+hl.bind("XF86AudioRaiseVolume",  exec(osd .. "vol-up"),   hw)
+hl.bind("XF86AudioLowerVolume",  exec(osd .. "vol-down"), hw)
+hl.bind("XF86MonBrightnessUp",   exec(osd .. "bri-up"),   hw)
+hl.bind("XF86MonBrightnessDown", exec(osd .. "bri-down"), hw)
+hl.bind("XF86AudioMute",    exec(osd .. "vol-mute"), { locked = true })
+hl.bind("XF86AudioMicMute", exec(osd .. "mic-mute"), { locked = true })
 hl.bind("XF86AudioPlay",    exec("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause",   exec("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext",    exec("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev",    exec("playerctl previous"),   { locked = true })
 
 -- Keyboard equivalents (end4)
-hl.bind("SUPER + SHIFT + M", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),   { description = "Media: Toggle mute" })
-hl.bind("SUPER + ALT + M",   exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { description = "Media: Toggle mic" })
+hl.bind("SUPER + SHIFT + M", exec(osd .. "vol-mute"),   { description = "Media: Toggle mute" })
+hl.bind("SUPER + ALT + M",   exec(osd .. "mic-mute"), { description = "Media: Toggle mic" })
 hl.bind("SUPER + SHIFT + P", exec("playerctl play-pause"), { description = "Media: Play / pause" })
 hl.bind("SUPER + SHIFT + N", exec("playerctl next"),       { description = "Media: Next track" })
 hl.bind("SUPER + SHIFT + B", exec("playerctl previous"),   { description = "Media: Previous track" })
