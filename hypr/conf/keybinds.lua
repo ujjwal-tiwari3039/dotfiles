@@ -100,8 +100,14 @@ hl.bind("SUPER + Equal", function() zoom(0.3) end,  { repeating = true, descript
 
 -- Screenshots (temporary: region -> clipboard). Phase 3 replaces these with
 -- a full region/window/screen + save + annotate script.
-hl.bind("SUPER + SHIFT + S", exec("pidof slurp || grim -g \"$(slurp)\" - | wl-copy"),
-    { description = "Utility: Screenshot region >> clipboard" })
+-- Print sends keysym "Print" on this laptop (verified with `wev`, keycode 107).
+local shotdir = "$HOME/Pictures/Screenshots"
+local region  = "pidof slurp || grim -g \"$(slurp)\" - | wl-copy"
+hl.bind("SUPER + SHIFT + S", exec(region), { description = "Utility: Screenshot region >> clipboard" })
+hl.bind("Print",             exec(region), { description = "Utility: Screenshot region >> clipboard" })
+hl.bind("CTRL + Print", exec("mkdir -p " .. shotdir .. " && f=" .. shotdir .. "/$(date +%F_%H-%M-%S).png"
+        .. " && grim \"$f\" && wl-copy < \"$f\""),
+    { description = "Utility: Screenshot full screen >> clipboard & file" })
 
 -- ═══════════════════════════ MEDIA / HARDWARE ═════════════════════════
 -- locked = works on the lock screen; repeating = hold to keep changing
