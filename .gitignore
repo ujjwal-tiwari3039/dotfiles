@@ -1,0 +1,9 @@
+# ~/.config holds browser profiles, tokens and app state we must NEVER commit.
+# So we ignore EVERYTHING, then whitelist only the folders we build.
+/*
+!/.gitignore
+!/README.md
+
+# --- our dotfiles ---
+!/hypr/
+!/theme/

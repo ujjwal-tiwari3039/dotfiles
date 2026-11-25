@@ -1,0 +1,16 @@
+-- ──────────────────────────────────────────────────────────────────────
+--  autostart.lua : programs launched once at login.
+--  Code inside the "hyprland.start" handler runs only on startup,
+--  NOT on every `hyprctl reload` (that's the old exec-once).
+-- ──────────────────────────────────────────────────────────────────────
+hl.on("hyprland.start", function()
+    -- Make the Wayland session env visible to systemd user services & D-Bus
+    -- (needed by portals, screen sharing, polkit agent, etc.)
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+
+    hl.exec_cmd("systemctl --user start hyprpolkitagent") -- password prompts for admin actions
+    hl.exec_cmd("awww-daemon")                -- wallpaper daemon         (phase 6 configures it)
+    hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)
+    hl.exec_cmd("swaync")                     -- notifications            (phase 4 restyles it)
+    hl.exec_cmd("nm-applet --indicator")      -- Wi-Fi tray icon
+end)
