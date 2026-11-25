@@ -97,6 +97,15 @@ family = "$(get FONT)"
 palette = ["$(get PRIMARY)", "$(get SECONDARY)", "$(get OK)", "$(get WARN)", "$(get CRIT)", "$(get FG)"]
 EOF
 
+# --- waybar calendar tooltip: JSON can't import CSS vars, so patch the 3 colors in place ---
+WB="$HOME/.config/waybar/config.jsonc"
+if [[ -f $WB ]]; then
+    sed -i -E \
+        -e "s|(\"today\": *\"<span color=')#[0-9a-fA-F]{6}|\1$(get PRIMARY)|" \
+        -e "s|(\"weeks\": *\"<span color=')#[0-9a-fA-F]{6}|\1$(get FG_DIM)|" \
+        -e "s|(\"weekdays\": *\"<span color=')#[0-9a-fA-F]{6}|\1$(get SECONDARY)|" "$WB"
+fi
+
 # --- ghostty terminal theme (ANSI 16 colors mapped onto the palette) ---
 mkdir -p "$HOME/.config/ghostty/themes"
 cat > "$HOME/.config/ghostty/themes/cyber-machine" <<GHOSTTY

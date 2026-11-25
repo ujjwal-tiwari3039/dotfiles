@@ -6,9 +6,11 @@
 hl.on("hyprland.start", function()
     -- Make the Wayland session env visible to systemd user services & D-Bus
     -- (needed by portals, screen sharing, polkit agent, etc.)
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
-
-    hl.exec_cmd("systemctl --user start hyprpolkitagent") -- password prompts for admin actions
+    -- The polkit agent (password prompts for admin actions) is chained with
+    -- && so it only starts AFTER the env is exported; started in parallel it
+    -- can come up without WAYLAND_DISPLAY and die.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE"
+        .. " && systemctl --user start hyprpolkitagent")
     hl.exec_cmd("awww-daemon")                -- wallpaper daemon
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh restore") -- re-apply last wallpaper
     hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)

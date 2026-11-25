@@ -11,6 +11,7 @@
 #  After a save, the notification offers ANNOTATE / OPEN buttons.
 #  Tools: grim (capture), slurp (select area), hyprpicker -r -z (freeze).
 # ──────────────────────────────────────────────────────────────────────
+. ~/.config/theme/out/colors.sh   # palette colors: $C_BG, $C_PRIMARY, $C_CRIT ...
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
 file="$DIR/shot_$(date +%Y-%m-%d_%H-%M-%S).png"
@@ -40,7 +41,7 @@ case $target in
         pidof slurp >/dev/null && exit 0          # already selecting
         hyprpicker -r -z & freeze=$!              # freeze the screen while you drag
         sleep 0.1
-        geom=$(slurp -d -b 0a0a0f88 -c 00f0ffff -s 00f0ff14 -w 1)
+        geom=$(slurp -d -b "${C_BG#\#}88" -c "${C_PRIMARY#\#}ff" -s "${C_PRIMARY#\#}14" -w 1)
         kill $freeze 2>/dev/null
         [[ -z $geom ]] && exit 0                  # Esc pressed
         grim -g "$geom" "$tmp" ;;

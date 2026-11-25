@@ -8,6 +8,7 @@
 #  Encoder: libx264 on the CPU. (NVIDIA's VA-API driver only decodes, so
 #  hardware encoding would need NVENC via gpu-screen-recorder, an option for later.)
 # ──────────────────────────────────────────────────────────────────────
+. ~/.config/theme/out/colors.sh   # palette colors: $C_BG, $C_PRIMARY, $C_CRIT ...
 DIR="$HOME/Videos/Recordings"
 mkdir -p "$DIR"
 
@@ -28,7 +29,7 @@ args=(-f "$file" -c libx264 -p preset=veryfast -p crf=23)
 
 case $mode in
     region)
-        geom=$(slurp -d -b 0a0a0f88 -c ff2a4dff -s ff2a4d14 -w 1) || exit 0
+        geom=$(slurp -d -b "${C_BG#\#}88" -c "${C_CRIT#\#}ff" -s "${C_CRIT#\#}14" -w 1) || exit 0
         args+=(-g "$geom") ;;
     screen)
         args+=(-o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')") ;;
