@@ -113,6 +113,10 @@ tooltip label { color: @fg; }
 }
 @keyframes blink { 50% { background: @bg; color: @crit; } }
 
+#custom-rog             { color: @fg-dim; }
+#custom-rog.balanced    { color: @primary; }
+#custom-rog.performance { color: @warn; }
+
 #custom-notification                  { color: @fg-dim; }
 #custom-notification.notification     { color: @primary; }
 #custom-notification.dnd-none,

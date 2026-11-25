@@ -14,6 +14,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)
     hl.exec_cmd("swaync")                     -- notifications + control center (Super+N)
     hl.exec_cmd("swayosd-server")             -- volume/brightness popups (OSD)
+    -- Plugins (hyprexpo): load them, then reload so conf/plugins.lua applies
+    -- their settings. Silently skipped when hyprpm isn't installed.
+    hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload -n && hyprctl reload")
     hl.exec_cmd("hypridle")                   -- idle: dim -> lock -> screen off -> suspend
     hl.exec_cmd("nm-applet --indicator")      -- Wi-Fi tray icon
 

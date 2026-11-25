@@ -19,7 +19,7 @@
         "group/hud",                       // CPU // MEM // TEMP
         "pulseaudio", "backlight",
         "network#wifi", "network#eth", "bluetooth",
-        "battery", "custom/notification", "tray", "custom/power"
+        "battery", "custom/rog", "custom/notification", "tray", "custom/power"
     ],
 
     // ── LEFT ──────────────────────────────────────────────────────────
@@ -173,6 +173,17 @@
         "format-plugged": "BAT {capacity}% ⏚",
         "format-discharging": "BAT {capacity}% ▾",
         "tooltip-format": "{timeTo} // {power:0.1f}W"
+    },
+
+    // ASUS performance profile (asusctl). Click: next, right-click: ROG menu.
+    // signal 8: rog.sh pokes waybar (pkill -RTMIN+8) so it updates instantly.
+    "custom/rog": {
+        "exec": "~/.config/hypr/scripts/rog.sh status",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "~/.config/hypr/scripts/rog.sh profile-next",
+        "on-click-right": "~/.config/hypr/scripts/rog.sh menu"
     },
 
     // Notification count + DND state, live from swaync. Click = control center.

@@ -13,6 +13,7 @@
 --  conf/rules.lua      window / layer rules
 --  conf/autostart.lua  programs launched at login
 --  conf/keybinds.lua   all shortcuts
+--  conf/plugins.lua    hyprpm plugins (hyprexpo overview), only if installed
 --
 --  After editing:  Hyprland auto-reloads on save, or press Ctrl+Super+R.
 --  Check for errors:  hyprctl configerrors
@@ -38,3 +39,4 @@ load("conf.animations")
 load("conf.rules")
 load("conf.autostart")
 load("conf.keybinds")
+load("conf.plugins")

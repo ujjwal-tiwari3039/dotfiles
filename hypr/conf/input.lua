@@ -31,3 +31,4 @@ hl.config({
 hl.gesture({ fingers = 3, direction = "swipe", action = "move" })          -- 3-finger drag: move window
 hl.gesture({ fingers = 3, direction = "pinch", action = "fullscreen" })    -- 3-finger pinch: fullscreen
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" }) -- 4-finger swipe: switch workspace
+-- 4-finger swipe up: overview (defined in plugins.lua)

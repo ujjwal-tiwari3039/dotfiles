@@ -97,7 +97,37 @@ family = "$(get FONT)"
 palette = ["$(get PRIMARY)", "$(get SECONDARY)", "$(get OK)", "$(get WARN)", "$(get CRIT)", "$(get FG)"]
 EOF
 
-echo "[theme] generated: $(ls "$OUT" | tr '\n' ' ') + ~/.config/satty/config.toml"
+# --- ghostty terminal theme (ANSI 16 colors mapped onto the palette) ---
+mkdir -p "$HOME/.config/ghostty/themes"
+cat > "$HOME/.config/ghostty/themes/cyber-machine" <<GHOSTTY
+# $header
+background = $(get BG)
+foreground = $(get FG)
+cursor-color = $(get PRIMARY)
+cursor-text = $(get BG)
+selection-background = $(get SURFACE_HI)
+selection-foreground = $(get PRIMARY)
+# normal: black red green yellow blue magenta cyan white
+palette = 0=$(get SURFACE)
+palette = 1=$(get CRIT)
+palette = 2=$(get OK)
+palette = 3=$(get WARN)
+palette = 4=$(get INFO)
+palette = 5=$(get SECONDARY)
+palette = 6=$(get PRIMARY)
+palette = 7=$(get FG)
+# bright variants
+palette = 8=$(get FG_MUTED)
+palette = 9=$(get CRIT)
+palette = 10=$(get OK)
+palette = 11=$(get WARN)
+palette = 12=$(get INFO)
+palette = 13=$(get SECONDARY)
+palette = 14=$(get PRIMARY)
+palette = 15=#ffffff
+GHOSTTY
+
+echo "[theme] generated: $(ls "$OUT" | tr '\n' ' ') + satty config + ghostty theme"
 
 # --- palette-drawn wallpapers (skip with --no-wallpapers; takes ~6 s) ---
 if [[ " $* " != *" --no-wallpapers "* ]]; then

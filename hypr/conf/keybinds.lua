@@ -102,6 +102,9 @@ hl.bind("CTRL + SUPER + N", exec(scripts .. "toggle.sh dnd"),      { description
 hl.bind("SUPER + ALT + N",  exec(scripts .. "toggle.sh night"),    { description = "Shell: Night light" })
 hl.bind("SUPER + ALT + SHIFT + N", exec("swaync-client -C -sw"),   { description = "Shell: Clear notifications" })
 
+hl.bind("SUPER + Slash", exec(scripts .. "cheatsheet.sh"), { description = "Shell: Keybind cheatsheet" })
+hl.bind("SUPER + Tab",   exec(scripts .. "overview.sh"),   { description = "Shell: Workspace overview" })
+
 -- ═════════════════════════════════ BAR ════════════════════════════════
 -- SIGUSR1 = waybar's built-in "toggle visibility" signal
 hl.bind("SUPER + J", exec("pkill -SIGUSR1 -x waybar"), { description = "Shell: Toggle bar" })
@@ -148,6 +151,14 @@ hl.bind("XF86AudioPlay",    exec("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause",   exec("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext",    exec("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev",    exec("playerctl previous"),   { locked = true })
+
+-- ── ASUS ROG keys (asusctl) ───────────────────────────────────────────
+-- ROG / Armoury key = XF86Launch1 (verified with wev).
+hl.bind("XF86Launch1",           exec(scripts .. "rog.sh menu"),         { description = "ROG: Control menu (ROG key)" })
+hl.bind("XF86Launch4",           exec(scripts .. "rog.sh profile-next"), { description = "ROG: Next fan profile (Fn+F5)" })
+hl.bind("XF86KbdBrightnessUp",   exec(scripts .. "rog.sh kbd-next"), { locked = true })
+hl.bind("XF86KbdBrightnessDown", exec(scripts .. "rog.sh kbd-prev"), { locked = true })
+hl.bind("SUPER + ALT + P",       exec(scripts .. "rog.sh profile-next"), { description = "ROG: Next fan profile" })
 
 -- Keyboard equivalents (end4)
 hl.bind("SUPER + SHIFT + M", exec(osd .. "vol-mute"),   { description = "Media: Toggle mute" })

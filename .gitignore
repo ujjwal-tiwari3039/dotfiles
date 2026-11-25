@@ -3,6 +3,7 @@
 /*
 !/.gitignore
 !/README.md
+!/setup.sh
 
 # --- our dotfiles ---
 !/hypr/
@@ -12,3 +13,8 @@
 !/satty/
 !/swaync/
 !/swayosd/
+# ghostty: only the config + generated theme (not shaders/backups)
+!/ghostty/
+/ghostty/*
+!/ghostty/config
+!/ghostty/themes/
