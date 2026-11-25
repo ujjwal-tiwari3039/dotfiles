@@ -106,6 +106,10 @@ hl.bind("SUPER + ALT + SHIFT + N", exec("swaync-client -C -sw"),   { description
 -- SIGUSR1 = waybar's built-in "toggle visibility" signal
 hl.bind("SUPER + J", exec("pkill -SIGUSR1 -x waybar"), { description = "Shell: Toggle bar" })
 
+-- ═══════════════════════════════ WALLPAPER ════════════════════════════
+hl.bind("CTRL + SUPER + T",       exec(scripts .. "wallpaper.sh menu"),   { description = "Wallpaper: Pick (thumbnail grid)" })
+hl.bind("CTRL + SUPER + ALT + T", exec(scripts .. "wallpaper.sh random"), { description = "Wallpaper: Random" })
+
 -- ═══════════════════════════════ SCREEN ═══════════════════════════════
 -- Zoom: magnify around the cursor (handy for presentations)
 local function zoom(delta)

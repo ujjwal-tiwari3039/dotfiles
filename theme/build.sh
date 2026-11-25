@@ -99,8 +99,16 @@ EOF
 
 echo "[theme] generated: $(ls "$OUT" | tr '\n' ' ') + ~/.config/satty/config.toml"
 
+# --- palette-drawn wallpapers (skip with --no-wallpapers; takes ~6 s) ---
+if [[ " $* " != *" --no-wallpapers "* ]]; then
+    "$DIR/make-wallpapers.sh"
+    # if one of them is the current wallpaper, show the re-colored version
+    cur=$(readlink -f "$HOME/.cache/wallpaper/current" 2>/dev/null)
+    [[ $cur == "$HOME/Pictures/Wallpapers/cyber/"* ]] && "$HOME/.config/hypr/scripts/wallpaper.sh" set "$cur"
+fi
+
 # --- live reload whatever is running (each guarded so missing apps are fine) ---
-if [[ "${1:-}" != "--no-reload" ]]; then
+if [[ " $* " != *" --no-reload "* ]]; then
     hyprctl reload >/dev/null 2>&1 && echo "[theme] hyprland reloaded" || true
     pkill -SIGUSR2 -x waybar 2>/dev/null && echo "[theme] waybar reloaded" || true
     swaync-client -rs >/dev/null 2>&1 && echo "[theme] swaync reloaded" || true

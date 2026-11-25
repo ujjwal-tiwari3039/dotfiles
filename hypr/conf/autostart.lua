@@ -9,7 +9,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
 
     hl.exec_cmd("systemctl --user start hyprpolkitagent") -- password prompts for admin actions
-    hl.exec_cmd("awww-daemon")                -- wallpaper daemon         (phase 6 configures it)
+    hl.exec_cmd("awww-daemon")                -- wallpaper daemon
+    hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh restore") -- re-apply last wallpaper
     hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)
     hl.exec_cmd("swaync")                     -- notifications + control center (Super+N)
     hl.exec_cmd("swayosd-server")             -- volume/brightness popups (OSD)
