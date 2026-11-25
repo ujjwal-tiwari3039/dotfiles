@@ -153,9 +153,11 @@ hl.bind("SUPER + SHIFT + N", exec("playerctl next"),       { description = "Medi
 hl.bind("SUPER + SHIFT + B", exec("playerctl previous"),   { description = "Media: Previous track" })
 
 -- ═══════════════════════════════ SESSION ══════════════════════════════
--- Phase 5 swaps these for hypridle-aware commands + a power menu.
+-- Lock directly (works even if hypridle isn't running).
 hl.bind("SUPER + L", exec("pidof hyprlock || hyprlock"), { description = "Session: Lock" })
 hl.bind("SUPER + SHIFT + L", exec("(pidof hyprlock || hyprlock &) ; sleep 1 ; systemctl suspend"),
     { locked = true, description = "Session: Lock + suspend" })
+hl.bind("CTRL + ALT + Delete", exec(scripts .. "powermenu.sh"), { description = "Session: Power menu" })
+hl.bind("CTRL + SHIFT + ALT + SUPER + Delete", exec("systemctl poweroff"), { description = "Session: Shut down NOW" })
 hl.bind("SUPER + SHIFT + E", hl.dsp.exit(), { description = "Session: Exit Hyprland (logout)" })
 hl.bind("CTRL + SUPER + R",  hl.dsp.reload_config(), { description = "Session: Reload Hyprland config" })

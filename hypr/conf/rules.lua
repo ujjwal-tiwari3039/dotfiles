@@ -42,6 +42,9 @@ hl.window_rule({ match = share, pin = true })
 -- Apps that ask to start maximized would break the tiling layout; ignore them.
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 
+-- ── Idle: never dim/lock while ANY window is fullscreen (movies, games, slides)
+hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
+
 -- ── Games: allow tearing (lower input latency) ────────────────────────
 hl.window_rule({ match = { class = "^(steam_app).*" }, immediate = true })
 hl.window_rule({ match = { title = ".*\\.exe" }, immediate = true })

@@ -107,13 +107,14 @@ element {
 element selected {             /* selected row: cyan edge + lifted surface */
     background-color: @surface-hi;
     border-color: @primary;
+    text-color: @primary;
 }
 element-text {
     text-color: inherit;
     highlight: bold underline; /* the letters you typed */
     vertical-align: 0.5;
 }
-element selected element-text { text-color: @primary; }
+/* selected text color comes from the row (element-text inherits it) */
 element urgent element-text   { text-color: @crit; }
 element active element-text   { text-color: @secondary; }
 element-icon { size: 16px; margin: 0 8px 0 0; }
