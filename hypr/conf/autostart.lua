@@ -13,4 +13,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")                     -- top bar                  (phase 2 restyles it)
     hl.exec_cmd("swaync")                     -- notifications            (phase 4 restyles it)
     hl.exec_cmd("nm-applet --indicator")      -- Wi-Fi tray icon
+
+    -- Clipboard history: store every copied text / image in cliphist's database
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)

@@ -15,9 +15,9 @@ local exec = hl.dsp.exec_cmd
 local terminal    = "ghostty"
 local filemanager = "dolphin"
 local browser     = "brave"
--- Launcher: toggle (pressing again closes it). Phase 3 replaces this with
--- a themed rofi + calculator; the bind stays the same.
-local launcher    = "pkill -x rofi || rofi -show drun"
+local scripts     = "~/.config/hypr/scripts/"
+-- Launcher: rofi with APPS / CALC / RUN tabs. Pressing the key again closes it.
+local launcher    = scripts .. "launcher.sh drun"
 
 -- ════════════════════════════════ APPS ════════════════════════════════
 hl.bind("SUPER + Return", exec(terminal),    { description = "App: Terminal" })
@@ -30,6 +30,13 @@ hl.bind("CTRL + SHIFT + Escape", exec(terminal .. " -e htop"), { description = "
 -- ═══════════════════════════════ LAUNCHER ═════════════════════════════
 hl.bind("SUPER + D",     exec(launcher), { description = "Launcher: Apps" })
 hl.bind("SUPER + Space", exec(launcher), { description = "Launcher: Apps (alt)" })
+hl.bind("SUPER + R",       exec(scripts .. "launcher.sh run"),  { description = "Launcher: Run command" })
+hl.bind("SUPER + ALT + C", exec(scripts .. "launcher.sh calc"), { description = "Launcher: Calculator" })
+
+-- ═══════════════════════════════ UTILITIES ════════════════════════════
+hl.bind("SUPER + V",         exec(scripts .. "clipboard.sh"),   { description = "Utility: Clipboard history" })
+hl.bind("SUPER + Period",    exec(scripts .. "emoji.sh"),       { description = "Utility: Emoji picker" })
+hl.bind("SUPER + SHIFT + C", exec(scripts .. "colorpicker.sh"), { description = "Utility: Color picker >> clipboard" })
 
 -- ═══════════════════════════════ WINDOWS ══════════════════════════════
 hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Window: Close" })
@@ -102,16 +109,19 @@ end
 hl.bind("SUPER + Minus", function() zoom(-0.3) end, { repeating = true, description = "Screen: Zoom out" })
 hl.bind("SUPER + Equal", function() zoom(0.3) end,  { repeating = true, description = "Screen: Zoom in" })
 
--- Screenshots (temporary: region -> clipboard). Phase 3 replaces these with
--- a full region/window/screen + save + annotate script.
--- Print sends keysym "Print" on this laptop (verified with `wev`, keycode 107).
-local shotdir = "$HOME/Pictures/Screenshots"
-local region  = "pidof slurp || grim -g \"$(slurp)\" - | wl-copy"
-hl.bind("SUPER + SHIFT + S", exec(region), { description = "Utility: Screenshot region >> clipboard" })
-hl.bind("Print",             exec(region), { description = "Utility: Screenshot region >> clipboard" })
-hl.bind("CTRL + Print", exec("mkdir -p " .. shotdir .. " && f=" .. shotdir .. "/$(date +%F_%H-%M-%S).png"
-        .. " && grim \"$f\" && wl-copy < \"$f\""),
-    { description = "Utility: Screenshot full screen >> clipboard & file" })
+-- Screenshots: screenshot.sh <region|window|screen|menu> <copy|save|edit>
+-- (Print sends keysym "Print" on this laptop, verified with wev.)
+local shot = scripts .. "screenshot.sh "
+hl.bind("Print",             exec(shot .. "region copy"), { description = "Screenshot: Region >> clipboard" })
+hl.bind("SUPER + SHIFT + S", exec(shot .. "region copy"), { description = "Screenshot: Region >> clipboard (alt)" })
+hl.bind("CTRL + Print",      exec(shot .. "screen save"), { description = "Screenshot: Screen >> clipboard + file" })
+hl.bind("ALT + Print",       exec(shot .. "window save"), { description = "Screenshot: Window >> clipboard + file" })
+hl.bind("SHIFT + Print",     exec(shot .. "region edit"), { description = "Screenshot: Region >> annotate" })
+hl.bind("SUPER + Print",     exec(shot .. "menu"),        { description = "Screenshot: Menu (all options)" })
+
+-- Screen recording: same key starts AND stops. Bar shows "● REC" meanwhile.
+hl.bind("SUPER + SHIFT + R", exec(scripts .. "record.sh region"),       { description = "Record: Region (no audio) start/stop" })
+hl.bind("SUPER + ALT + R",   exec(scripts .. "record.sh screen audio"), { description = "Record: Screen + audio start/stop" })
 
 -- ═══════════════════════════ MEDIA / HARDWARE ═════════════════════════
 -- locked = works on the lock screen; repeating = hold to keep changing

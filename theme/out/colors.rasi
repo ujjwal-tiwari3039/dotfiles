@@ -14,5 +14,5 @@
     warn: #ff9f1c;
     crit: #ff2a4d;
     info: #7b61ff;
-    font: "JetBrainsMono Nerd Font";
+    font: "JetBrainsMono Nerd Font 11";
 }

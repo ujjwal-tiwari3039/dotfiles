@@ -1,0 +1,41 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  CYBER MACHINE // rofi behavior                                   ║
+   ║  Looks live in cyber.rasi. Docs: man rofi, man rofi-theme         ║
+   ║  Scripts that call rofi: ~/.config/hypr/scripts/                   ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+configuration {
+    modes: "drun,run";                /* launcher.sh adds calc when rofi-calc is installed */
+    show-icons: false;                /* text-only list: terminal look, no app-store vibe */
+    drun-display-format: "{name}";
+    disable-history: false;           /* most-used apps float to the top */
+    sort: true;
+    sorting-method: "fzf";            /* fuzzy: typing ffx finds Firefox */
+    matching: "fuzzy";
+    case-sensitive: false;
+    terminal: "ghostty";
+    hover-select: true;
+    me-select-entry: "";              /* single click (instead of double) selects ... */
+    me-accept-entry: "MousePrimary";  /* ... and launches */
+
+    /* Tab labels, shown in the mode-switcher row */
+    display-drun:  "APPS";
+    display-run:   "RUN";
+    display-calc:  "CALC";
+    display-emoji: "EMOJI";
+
+    /* Tab / Shift+Tab switch between tabs (APPS / CALC / RUN),
+       arrows & Ctrl+J/K move inside the list. Rofi's defaults use Tab
+       for list movement, so those are cleared first to avoid a clash. */
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-mode-next: "Tab";
+    kb-mode-previous: "ISO_Left_Tab";
+    kb-row-down: "Down,Control+j";
+    kb-row-up: "Up,Control+k";
+    kb-remove-to-eol: "";             /* frees Control+k for row-up */
+    kb-accept-entry: "Return,KP_Enter";
+    kb-cancel: "Escape,Super+d,Super+space";   /* the open-key also closes it */
+}
+
+@theme "~/.config/rofi/cyber.rasi"

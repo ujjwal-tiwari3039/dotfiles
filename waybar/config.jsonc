@@ -26,7 +26,7 @@
     "custom/logo": {
         "format": "◢◤ SUGRX",
         "tooltip": false,
-        "on-click": "pkill -x rofi || rofi -show drun"
+        "on-click": "~/.config/hypr/scripts/launcher.sh drun"
     },
 
     "hyprland/workspaces": {
