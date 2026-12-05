@@ -4,9 +4,8 @@
 #  Pressing the key again while rofi is open closes it (toggle).
 #  Tabs available: APPS (drun), CALC (if rofi-calc installed), RUN.
 # ──────────────────────────────────────────────────────────────────────
-pkill -x rofi && exit 0   # already open? close it and stop.
-
 start=${1:-drun}
+. ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle "launcher-$start" || exit 0
 modes="drun,run"
 calc_opts=()
 if [[ -e /usr/lib/rofi/calc.so ]]; then

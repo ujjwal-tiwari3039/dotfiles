@@ -5,47 +5,79 @@
    ╚══════════════════════════════════════════════════════════════════╝ */
 
 @import "../theme/out/colors.css";   /* @bg, @fg, @primary, @secondary, @ok, @warn, @crit ... */
+@import "../theme/out/shape.css";    /* corner radius of the active theme */
 
 * {
     font-family: "JetBrainsMono Nerd Font", monospace;
     font-size: 12px;
     font-weight: 600;
     border: none;
-    border-radius: 0;       /* sharp edges, everywhere */
     min-height: 0;
     box-shadow: none;
     text-shadow: none;
 }
 
 window#waybar {
-    background: @bg;
+    background-color: alpha(@bg, 0.44);
+    background-image:
+        linear-gradient(180deg,
+            alpha(@fg, 0.22) 0%,
+            alpha(@fg, 0.07) 35%,
+            alpha(@bg, 0.00) 50%,
+            alpha(@bg, 0.18) 100%),
+        linear-gradient(90deg,
+            alpha(@primary, 0.13) 0%,
+            transparent 26%,
+            transparent 74%,
+            alpha(@secondary, 0.11) 100%),
+        repeating-linear-gradient(135deg,
+            alpha(@fg, 0.036) 0px,
+            alpha(@fg, 0.036) 1px,
+            transparent 1px,
+            transparent 4px);
     color: @fg;
-    border-bottom: 1px solid alpha(@primary, 0.45);   /* thin neon underline */
+    border: 1px solid alpha(@primary, 0.48);
+    border-top: 1px solid alpha(@fg, 0.34);
+    box-shadow:
+        inset 0 1px 0 alpha(@fg, 0.24),
+        inset 0 -1px 0 alpha(@primary, 0.22);
 }
 
 tooltip {
-    background: @bg-alt;
-    border: 1px solid @primary;
+    background-color: alpha(@bg, 0.64);
+    background-image:
+        linear-gradient(180deg, alpha(@fg, 0.16) 0%, transparent 45%),
+        repeating-linear-gradient(135deg,
+            alpha(@fg, 0.030) 0px, alpha(@fg, 0.030) 1px,
+            transparent 1px, transparent 4px);
+    border: 1px solid alpha(@primary, 0.58);
+    border-top: 1px solid alpha(@fg, 0.34);
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.20);
 }
-tooltip label { color: @fg; }
+tooltip label { color: @fg; padding: 2px 4px; }
 
-/* Every module: same padding; right side gets thin vertical dividers */
+/* Every module: crisp spacing; right side gets thin etched glass dividers */
 .modules-left > widget > *,
 .modules-center > widget > *,
 .modules-right > widget > * {
-    padding: 0 10px;
+    padding: 0 8px;
     margin: 0;
 }
+.modules-left > widget:first-child > * {
+    padding: 0;
+}
 .modules-right > widget > * {
-    border-left: 1px solid @border;
+    border-left: 1px solid alpha(@fg, 0.13);
 }
 
 /* ── LEFT ─────────────────────────────────────────────────────────── */
 #custom-logo {
-    background: @primary;
+    background-color: @primary;
+    background-image: linear-gradient(180deg, alpha(#ffffff, 0.32) 0%, transparent 55%);
     color: @bg;
     font-weight: 800;
     padding: 0 12px;
+    box-shadow: inset 0 1px 0 alpha(#ffffff, 0.50);
 }
 
 #workspaces { padding: 0 4px; }
@@ -58,19 +90,38 @@ tooltip label { color: @fg; }
     transition: none;                     /* instant = snappy */
 }
 #workspaces button.empty   { color: @fg-muted; }
-#workspaces button:not(.empty) { color: @fg-dim; border-color: @border; }   /* has windows */
+#workspaces button:not(.empty) {
+    color: @fg-dim;
+    background: alpha(@fg, 0.05);
+    border-color: alpha(@fg, 0.14);
+}
 #workspaces button.active  {              /* inverted block, like a terminal selection */
-    background: @primary;
+    background-color: @primary;
+    background-image: linear-gradient(180deg, alpha(#ffffff, 0.24) 0%, transparent 55%);
     color: @bg;
     border-color: @primary;
 }
 #workspaces button.urgent  { background: @secondary; color: @bg; border-color: @secondary; }
-#workspaces button:hover   { background: @surface-hi; color: @primary; border-color: @primary; }
+#workspaces button:hover   {
+    background: alpha(@primary, 0.18);
+    color: @primary;
+    border-color: alpha(@primary, 0.70);
+}
 
 #window { color: @fg-dim; }
 
 /* ── CENTER ───────────────────────────────────────────────────────── */
-#clock { color: @primary; letter-spacing: 1px; }
+#clock {
+    color: @primary;
+    letter-spacing: 1px;
+    background-color: alpha(@surface, 0.38);
+    background-image: linear-gradient(180deg, alpha(@fg, 0.11) 0%, transparent 55%);
+    border-left: 1px solid alpha(@primary, 0.30);
+    border-right: 1px solid alpha(@primary, 0.30);
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.15);
+    text-shadow: 0 0 8px alpha(@primary, 0.40);
+    padding: 0 14px;
+}
 
 /* ── RIGHT ────────────────────────────────────────────────────────── */
 #mpris          { color: @secondary; }
@@ -83,14 +134,20 @@ tooltip label { color: @fg; }
 }
 #custom-recording.blink { background: alpha(@crit, 0.55); }
 
-/* HUD group: one box, inner modules without dividers */
-#hud { border-left: 1px solid @border; padding: 0 10px; }
+/* HUD group: one glass bay, inner modules without dividers */
+#hud { border-left: 1px solid alpha(@fg, 0.11); padding: 0 10px; }
 #hud > widget > * { padding: 0; border: none; }
-#cpu, #memory, #temperature { color: @ok; }
+#cpu, #memory, #temperature, #custom-gpu, #custom-fan { color: @ok; }
 #cpu.warning,    #memory.warning                { color: @warn; }
 #cpu.critical,   #memory.critical               { color: @crit; }
 #temperature.warning  { color: @warn; }   /* from warning-threshold in config */
 #temperature.critical { color: @crit; }
+#custom-gpu.warning   { color: @warn; }
+#custom-gpu.critical  { color: @crit; }
+#custom-gpu.off       { color: @fg-muted; }
+#custom-fan.silent    { color: @primary; }    /* any non-auto fan mode stands out */
+#custom-fan.cool      { color: @secondary; }
+#custom-fan.max       { color: @warn; }
 
 #pulseaudio       { color: @fg; }
 #pulseaudio.muted { color: @fg-muted; }
@@ -117,6 +174,15 @@ tooltip label { color: @fg; }
 #custom-rog.balanced    { color: @primary; }
 #custom-rog.performance { color: @warn; }
 
+#custom-awake           { color: @fg-muted; padding: 0 6px; margin: 3px 0; }
+#custom-awake.on        {
+    background-color: @warn;
+    background-image: linear-gradient(180deg, alpha(#ffffff, 0.28) 0%, transparent 55%);
+    color: @bg;
+    font-weight: 800;
+    box-shadow: 0 0 8px alpha(@warn, 0.75), inset 0 1px 0 alpha(#ffffff, 0.45);
+}
+
 #custom-notification                  { color: @fg-dim; }
 #custom-notification.notification     { color: @primary; }
 #custom-notification.dnd-none,
@@ -130,3 +196,103 @@ tooltip label { color: @fg; }
     padding: 0 12px;
 }
 #custom-power:hover { background: @crit; color: @bg; }
+
+/* ══════════════════════════ MOTION // CYBER ══════════════════════════
+   Hard, digital, steps() timing = no smooth fades, like a CRT HUD.
+   Only small widgets animate forever, so the bar stays cheap to draw. */
+
+/* logo: a short glitch burst every ~7 s (calm the rest of the time) */
+#custom-logo { animation: logo-glitch 7s steps(1) infinite; }
+@keyframes logo-glitch {
+    0%       { background: @primary;   color: @bg; }
+    90%      { background: @primary;   color: @bg; }
+    91%      { background: @secondary; color: @bg; }
+    92%      { background: @bg;        color: @primary; }
+    93%      { background: @primary;   color: @secondary; }
+    94%      { background: @fg;        color: @bg; }
+    95%      { background: @primary;   color: @bg; }
+    100%     { background: @primary;   color: @bg; }
+}
+#custom-logo:hover { animation: none; background: @secondary; color: @bg; }
+
+/* active workspace: neon glow that flickers like a cheap tube */
+#workspaces button.active {
+    box-shadow: 0 0 6px alpha(@primary, 0.85);
+    animation: ws-neon 3.2s steps(1) infinite;
+}
+@keyframes ws-neon {
+    0%       { box-shadow: 0 0 6px alpha(@primary, 0.85); }
+    70%      { box-shadow: 0 0 6px alpha(@primary, 0.85); }
+    72%      { box-shadow: 0 0 1px alpha(@primary, 0.30); background: alpha(@primary, 0.70); }
+    74%      { box-shadow: 0 0 9px alpha(@primary, 1.00); background: @primary; }
+    76%      { box-shadow: 0 0 6px alpha(@primary, 0.85); }
+    100%     { box-shadow: 0 0 6px alpha(@primary, 0.85); }
+}
+#workspaces button.urgent { animation: ws-urgent 0.5s steps(1) infinite; }
+@keyframes ws-urgent { 50% { background: @bg; color: @secondary; border-color: @secondary; } }
+
+/* hover = instant highlight with a quick 80 ms bleed */
+#workspaces button, #custom-power, #pulseaudio, #network, #bluetooth,
+#custom-rog, #custom-awake, #custom-notification, #battery, #backlight, #clock {
+    transition: background-color 80ms linear, color 80ms linear, box-shadow 120ms linear;
+}
+#clock:hover {
+    background-color: alpha(@primary, 0.14);
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.24), inset 0 -2px 0 @primary;
+}
+#pulseaudio:hover, #backlight:hover, #network:hover, #bluetooth:hover,
+#custom-rog:hover, #custom-awake:hover, #custom-notification:hover {
+    background-color: alpha(@fg, 0.08);
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.16), inset 0 -2px 0 @secondary;
+}
+#custom-awake.on:hover { background: @primary; color: @bg; box-shadow: 0 0 10px alpha(@primary, 0.85); }
+
+/* new notification waiting: the module pulses a magenta underline */
+#custom-notification.notification { animation: notif-ping 1.6s steps(2) infinite; }
+@keyframes notif-ping { 50% { box-shadow: inset 0 -2px @primary; } }
+
+/* recording: red glow bleeding into the bar */
+#custom-recording.on, #custom-recording.blink { box-shadow: 0 0 10px alpha(@crit, 0.8); }
+
+/* power button: red scanline sweep on hover */
+#custom-power:hover { box-shadow: 0 0 10px alpha(@crit, 0.9); }
+
+/* ══════════════════════════ SPOTIFY // CYBER ═════════════════════════
+   group/spotify drawer: chip in the bar, hover = it glitches on and the
+   controls boot in one by one; the hover card is the tooltip above.
+   Group box stays invisible so nothing shows while Spotify is closed. */
+#spotify { padding: 0; margin: 0; border: none; background: transparent; }
+#custom-spotify {
+    color: @secondary;
+    padding: 0 8px;
+    transition: background-color 80ms linear, color 80ms linear, box-shadow 120ms linear;
+}
+#custom-spotify.playing { text-shadow: 0 0 6px alpha(@secondary, 0.45); }
+#custom-spotify.paused  { color: @fg-dim; }
+#spotify:hover #custom-spotify {
+    background-color: alpha(@secondary, 0.12);
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.16), inset 0 -2px 0 @secondary;
+    animation: spot-glitch 260ms steps(1) 1;
+}
+@keyframes spot-glitch {
+    0%   { background-color: @secondary; color: @bg; }
+    30%  { background-color: @bg;        color: @primary; }
+    60%  { background-color: @primary;   color: @bg; }
+    100% { background-color: alpha(@secondary, 0.12); color: @secondary; }
+}
+#custom-spotify-prev, #custom-spotify-play, #custom-spotify-next {
+    padding: 0 6px;
+    color: @fg-dim;
+    transition: background-color 80ms linear, color 80ms linear;
+}
+#custom-spotify-play     { color: @primary; }
+#spotify:hover #custom-spotify-prev, #spotify:hover #custom-spotify-play, #spotify:hover #custom-spotify-next { animation: spot-boot 320ms steps(1) 1; }
+@keyframes spot-boot {
+    0%   { color: transparent; }
+    35%  { color: @secondary; }
+    55%  { color: transparent; }
+    100% { color: @primary; }
+}
+#custom-spotify-prev:hover, #custom-spotify-play:hover, #custom-spotify-next:hover {
+    background: @primary; color: @bg; box-shadow: 0 0 8px alpha(@primary, 0.85);
+}

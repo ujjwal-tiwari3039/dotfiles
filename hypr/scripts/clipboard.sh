@@ -12,7 +12,7 @@
 #     Alt+D          delete the selected entry
 #     Alt+Shift+D    wipe the whole history
 # ──────────────────────────────────────────────────────────────────────
-pkill -x rofi && exit 0
+. ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle clipboard || exit 0
 
 while true; do
     # -display-columns 2: cliphist lines are "ID<TAB>text"; only show the text

@@ -1,0 +1,102 @@
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  CYBER MACHINE // Plymouth boot splash (script plugin)            ║
+// ║  Neon ROG eye with periodic RGB-split glitch, a scan beam sweeping║
+// ║  down the screen, and a segmented boot bar.                       ║
+// ╚══════════════════════════════════════════════════════════════════╝
+Window.SetBackgroundTopColor(@BG_R@, @BG_G@, @BG_B@);
+Window.SetBackgroundBottomColor(@BG_R@, @BG_G@, @BG_B@);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+
+// ── backdrop (floor grid, HUD corners, scanlines) ─────────────────────
+bg = Sprite(Image("backdrop.png").Scale(W, H));
+bg.SetZ(-100);
+
+// ── logo + its magenta "ghost" used for the glitch ────────────────────
+logo_img  = Image("logo.png");
+lw = W * 0.34;
+lh = logo_img.GetHeight() * lw / logo_img.GetWidth();
+logo_img  = logo_img.Scale(lw, lh);
+ghost_img = Image("logo-ghost.png").Scale(lw, lh);
+
+lx = W / 2 - lw / 2;
+ly = H * 0.275 - lh / 2;
+
+ghost = Sprite(ghost_img); ghost.SetPosition(lx, ly, 9);  ghost.SetOpacity(0);
+logo  = Sprite(logo_img);  logo.SetPosition(lx, ly, 10); logo.SetOpacity(0);
+
+// ── scan beam ─────────────────────────────────────────────────────────
+beam = Sprite(Image("beam.png").Scale(W, 90));
+beam.SetZ(20);
+
+// ── boot bar: frame + fill + label ────────────────────────────────────
+bw = W * 0.26; bh = 6;
+bx = W / 2 - bw / 2; by = H * 0.70;
+frame = Sprite(Image("bar-frame.png").Scale(bw + 4, bh + 4)); frame.SetPosition(bx - 2, by - 2, 30);
+fill_src = Image("bar-fill.png");
+fill = Sprite(); fill.SetPosition(bx, by, 31);
+label = Sprite(Image("label-boot.png")); label.SetPosition(W / 2 - label.GetImage().GetWidth() / 2, by + 22, 30);
+
+// ── animation loop (~50 fps) ──────────────────────────────────────────
+t = 0;
+progress = 0;
+fun refresh() {
+    t++;
+    // fade in during the first second
+    a = t / 50; if (a > 1) a = 1;
+    // gentle neon breathing
+    logo.SetOpacity(a * (0.86 + 0.14 * Math.Sin(t / 9)));
+
+    // glitch burst: 7 frames out of every 110
+    g = t % 110;
+    if (g < 7 && t > 40) {
+        logo.SetX(lx + Math.Random() * 10 - 5);
+        logo.SetY(ly + Math.Random() * 4 - 2);
+        ghost.SetX(lx + Math.Random() * 26 - 13);
+        ghost.SetOpacity(0.85);
+    } else {
+        logo.SetX(lx); logo.SetY(ly);
+        ghost.SetOpacity(0);
+    }
+
+    // scan beam sweeps top -> bottom every ~3 s
+    beam.SetY((t * 7) % (H + 180) - 90);
+    beam.SetOpacity(a * 0.55);
+
+    // boot bar: real progress, never slower than a slow crawl
+    shown = progress;
+    crawl = t / 900; if (crawl > 0.95) crawl = 0.95;
+    if (crawl > shown) shown = crawl;
+    if (shown > 0.003) {
+        fill.SetImage(fill_src.Scale(bw * shown, bh));
+    }
+    frame.SetOpacity(a); label.SetOpacity(a * (0.6 + 0.4 * Math.Sin(t / 6)));
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun boot_progress(duration, p) { progress = p; }
+Plymouth.SetBootProgressFunction(boot_progress);
+
+// ── password prompt (only used if you ever encrypt the disk) ──────────
+prompt = Sprite(); bullets = Sprite();
+fun display_password(text, count) {
+    prompt.SetImage(Image.Text("ACCESS KEY // " + text, @PRI_R@, @PRI_G@, @PRI_B@));
+    prompt.SetPosition(W / 2 - prompt.GetImage().GetWidth() / 2, by + 60, 40);
+    s = ""; for (i = 0; i < count; i++) s += "■ ";
+    bullets.SetImage(Image.Text(s, @PRI_R@, @PRI_G@, @PRI_B@));
+    bullets.SetPosition(W / 2 - bullets.GetImage().GetWidth() / 2, by + 90, 40);
+}
+fun display_normal() { prompt.SetOpacity(0); bullets.SetOpacity(0); }
+fun display_question(text, entry) { display_password(text + " " + entry, 0); }
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayQuestionFunction(display_question);
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+// ── status messages (e.g. fsck) ───────────────────────────────────────
+msg = Sprite();
+fun message(text) {
+    msg.SetImage(Image.Text(text, @DIM_R@, @DIM_G@, @DIM_B@));
+    msg.SetPosition(W / 2 - msg.GetImage().GetWidth() / 2, H * 0.92, 40);
+}
+Plymouth.SetMessageFunction(message);

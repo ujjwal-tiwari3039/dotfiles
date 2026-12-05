@@ -31,7 +31,7 @@ popup() {   # $1 title  $2 value(0-100)
 }
 vol()  { wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2*100}'; }
 muted(){ wpctl get-volume "$1" | grep -q MUTED; }
-bri()  { brightnessctl -m | awk -F, '{gsub("%","",$4); print $4}'; }
+bri()  { brightnessctl -c backlight -m | awk -F, '{gsub("%","",$4); print $4}'; }
 
 case $1 in
     vol-up)   wpctl set-volume -l $(awk "BEGIN{print $MAXVOL/100}") @DEFAULT_AUDIO_SINK@ $STEP%+ ;;
@@ -40,8 +40,8 @@ case $1 in
     mic-mute) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
               muted @DEFAULT_AUDIO_SOURCE@ && popup "MIC // MUTED" 0 || popup "MIC // LIVE" 100
               exit 0 ;;
-    bri-up)   brightnessctl -q set $STEP%+ ;;
-    bri-down) brightnessctl -q set $STEP%- ;;
+    bri-up)   brightnessctl -c backlight -q set $STEP%+ ;;
+    bri-down) brightnessctl -c backlight -q set $STEP%- ;;
 esac
 
 case $1 in

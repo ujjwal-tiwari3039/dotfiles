@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────────────────
-#  wallpaper.sh menu | random | restore | set <file>
+#  wallpaper.sh menu | random | restore | set <file> [transition]
 #
 #  menu    : rofi grid with thumbnails of everything in $WALLDIR (recursive)
 #  random  : pick a random one
@@ -20,8 +20,20 @@ mkdir -p "$THUMBS"
 
 list() { find -L "$WALLDIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort; }
 
-apply() {   # $1 = file, $2 = transition type
-    local f=$1 type=${2:-grow}
+# Transition style comes from the active theme (WALL_TRANSITION etc. in
+# theme/themes/<name>.conf): cyber = hard angled wipe, sakura = soft wave,
+# black hole = the old wallpaper collapses into the center ("outer").
+. ~/.config/theme/out/colors.sh 2>/dev/null
+
+apply() {   # $1 = file, $2 = transition type ("theme" = the theme's own style)
+    local f=$1 type=${2:-theme}
+    local dur=0.7 bez="0.2,0,0,1" extra=()
+    if [[ $type == theme ]]; then
+        type=${C_WALL_TRANSITION:-grow}
+        dur=${C_WALL_DURATION:-0.7}; bez=${C_WALL_BEZIER:-0.2,0,0,1}
+        [[ -n ${C_WALL_ANGLE:-} ]] && extra+=(--transition-angle "$C_WALL_ANGLE")
+        [[ -n ${C_WALL_WAVE:-} ]]  && extra+=(--transition-wave "$C_WALL_WAVE")
+    fi
     [[ -f $f ]] || { notify-send -u critical "WALLPAPER" "not found: $f"; exit 1; }
 
     # make sure the daemon is up (it may still be starting at login)
@@ -31,15 +43,15 @@ apply() {   # $1 = file, $2 = transition type
     # transition origin = mouse cursor. awww measures y from the BOTTOM edge,
     # Hyprland from the top, so flip it.
     local pos="center"
-    if read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ','); then
+    if [[ $type == grow ]] && read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ','); then
         local mh; mh=$(hyprctl monitors -j | jq '.[] | select(.focused) | .height')
         [[ -n $cx && -n $mh ]] && pos="$cx,$((mh - cy))"
     fi
 
     awww img "$f" \
         --transition-type "$type" --transition-pos "$pos" \
-        --transition-duration 0.7 --transition-fps 165 \
-        --transition-bezier 0.2,0,0,1 --resize crop
+        --transition-duration "$dur" --transition-fps 165 \
+        --transition-bezier "$bez" "${extra[@]}" --resize crop
 
     ln -sf "$f" "$CACHE/current"
     # lock-screen copy in the background (big JPEGs take a moment to convert)
@@ -55,14 +67,14 @@ thumb() {   # cached 320px thumbnail path for $1 (rebuilt when the image changes
 }
 
 case ${1:-menu} in
-    set)     apply "$2" ;;
+    set)     apply "$2" "${3:-theme}" ;;
     restore) [[ -e $CACHE/current ]] && apply "$(readlink -f "$CACHE/current")" simple \
                  || apply "$WALLDIR/cyber/grid.png" simple ;;
     random)  cur=$(readlink -f "$CACHE/current" 2>/dev/null)
              f=$(list | grep -vxF "$cur" | shuf -n1)
-             apply "$f" wipe ;;
+             apply "$f" theme ;;
     menu)
-        pkill -x rofi && exit 0
+        . ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle wallpaper || exit 0
         mapfile -t files < <(list)
         # rofi dmenu rows: "label\0icon\x1f<thumbnail>" shows an image per row
         sel=$(for f in "${files[@]}"; do
@@ -76,6 +88,6 @@ case ${1:-menu} in
                     element selected { border-color: @primary; }
                     element-icon { size: 200px; margin: 0; }
                     element-text { horizontal-align: 0.5; }')
-        [[ -n $sel ]] && apply "${files[$sel]}" grow ;;
+        [[ -n $sel ]] && apply "${files[$sel]}" theme ;;
     *) echo "usage: $0 menu|random|restore|set <file>"; exit 1 ;;
 esac

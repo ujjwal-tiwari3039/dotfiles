@@ -53,7 +53,7 @@ fi
 step "Restarting services"
 pgrep -x swayosd-server >/dev/null || { swayosd-server &>/dev/null & disown; }
 sleep 1; pgrep -x swayosd-server >/dev/null && ok "swayosd-server" || bad "swayosd-server not running"
-pkill -x waybar; (waybar &>/dev/null & disown); ok "waybar restarted"
+"$HOME/.config/waybar/launch.sh"; ok "waybar restarted"
 swaync-client -R -rs &>/dev/null && ok "swaync reloaded"
 
 # ── 4. checks ─────────────────────────────────────────────────────────

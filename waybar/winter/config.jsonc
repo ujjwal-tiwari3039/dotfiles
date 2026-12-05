@@ -1,0 +1,268 @@
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  WINTER FROST // waybar layout (floating frosted-glass bar)        ║
+// ║  Readex Pro typography, ice-blue and aurora accents, snowflakes.  ║
+// ╚══════════════════════════════════════════════════════════════════╝
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 0,
+    "reload_style_on_change": true,
+
+    "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window", "group/spotify", "mpris"],
+    "modules-center": ["clock"],
+    "modules-right":  [
+        "custom/recording",
+        "group/hud",
+        "pulseaudio", "backlight",
+        "network#wifi", "network#eth", "bluetooth",
+        "battery", "custom/rog", "custom/awake", "custom/notification", "tray", "custom/power"
+    ],
+
+    // ── LEFT ──────────────────────────────────────────────────────────
+    "custom/logo": {
+        "format": "󰜗 FROST",
+        "tooltip": false,
+        "on-click": "~/.config/hypr/scripts/launcher.sh drun"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        // snow: bright flake = active, dim flake = occupied, speck = empty
+        "format-icons": {
+            "active": "󰜗", "special": "✧", "empty": "·", "default": "󰜗"
+        },
+        "persistent-workspaces": { "*": 5 },
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
+    },
+
+    "hyprland/window": {
+        "format": "❆ {title}",
+        "max-length": 18,                  // short: leaves room for the Spotify drawer
+        "separate-outputs": true,
+        "rewrite": { "❆ ": "" }
+    },
+
+    // ── CENTER ────────────────────────────────────────────────────────
+    "clock": {
+        "interval": 1,
+        "format": "󰜗  {:%H:%M  ·  %a %d %b}",
+        "format-alt": "󰜗  {:%A, %d %B %Y  ·  %H:%M:%S}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "format": {
+                "today":  "<span color='#00f0ff'><b><u>{}</u></b></span>",
+                "weeks":  "<span color='#6b7a90'>W{}</span>",
+                "weekdays": "<span color='#ff2bd6'>{}</span>"
+            }
+        }
+    },
+
+    // ── RIGHT ─────────────────────────────────────────────────────────
+    // Spotify: a chip that slides open on hover (prev / play / next)
+    // + a themed hover card with album and progress. Hidden while Spotify is closed. spotify.sh does the work;
+    // other players (browser etc.) still show in "mpris" next to it.
+    "group/spotify": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 550,
+            "transition-left-to-right": true,
+            "children-class": "spotify-child"
+        },
+        "modules": ["custom/spotify", "custom/spotify-prev", "custom/spotify-play", "custom/spotify-next"]
+    },
+    "custom/spotify": {
+        "exec": "~/.config/waybar/scripts/spotify.sh leader winter",
+        "return-type": "json",
+        "escape": false,
+        "on-click": "playerctl -p spotify play-pause",
+        "on-click-right": "playerctl -p spotify next",
+        "on-scroll-up": "playerctl -p spotify next",
+        "on-scroll-down": "playerctl -p spotify previous"
+    },
+    "custom/spotify-prev": {
+        "format": "󰒮",
+        "tooltip-format": "previous",
+        "on-click": "playerctl -p spotify previous"
+    },
+    "custom/spotify-play": {
+        "exec": "~/.config/waybar/scripts/spotify.sh play winter",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "playerctl -p spotify play-pause"
+    },
+    "custom/spotify-next": {
+        "format": "󰒭",
+        "tooltip-format": "next",
+        "on-click": "playerctl -p spotify next"
+    },
+
+    "mpris": {
+        "format": "♪ {dynamic}",
+        "format-paused": "❚❚ {dynamic}",
+        "dynamic-order": ["artist", "title"],
+        "dynamic-separator": " · ",
+        "max-length": 42,
+        "ignored-players": ["plasma-browser-integration", "spotify"],
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    "custom/recording": {
+        "exec": "~/.config/waybar/scripts/recording.sh",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "pkill -INT -x wf-recorder"
+    },
+
+    "group/hud": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory", "temperature", "custom/gpu", "custom/fan"]
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "CPU {usage}%",
+        "states": { "warning": 70, "critical": 90 },
+        "on-click": "~/.config/hypr/scripts/taskmgr.sh"
+    },
+    "memory": {
+        "interval": 3,
+        "format": " · MEM {used:0.1f}G",
+        "tooltip-format": "RAM  {used:0.1f}G / {total:0.1f}G\nSWAP {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+        "states": { "warning": 75, "critical": 90 }
+    },
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
+        "warning-threshold": 75,
+        "critical-threshold": 90,
+        "format": " · {temperatureC}°",
+        "interval": 3
+    },
+    "custom/gpu": {
+        "exec": "~/.config/waybar/scripts/gpu.sh | sed -E 's#// GPU +#· GPU #; s#% ([0-9]+)°C#% \\1°#'",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "ghostty --class=tui.float -e watch -n1 nvidia-smi"
+    },
+    "custom/fan": {
+        "exec": "~/.config/waybar/scripts/fan.sh status | sed 's#// FAN #· FAN #'",
+        "return-type": "json",
+        "interval": 3,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/fan.sh menu",
+        "on-click-right": "~/.config/waybar/scripts/fan.sh set auto"
+    },
+
+    "pulseaudio": {
+        "format": "VOL {volume}%",
+        "format-muted": "VOL MUTE",
+        "format-bluetooth": "VOL {volume}% BT",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "max-volume": 150
+    },
+
+    "backlight": {
+        "device": "nvidia_wmi_ec_backlight",
+        "format": "LUM {percent}%",
+        "on-scroll-up": "brightnessctl -c backlight set 5%+",
+        "on-scroll-down": "brightnessctl -c backlight set 5%-"
+    },
+
+    "network#wifi": {
+        "interface": "wlo1",
+        "format-wifi": "NET {essid}",
+        "format-disconnected": "NET OFFLINE",
+        "format-disabled": "NET OFF",
+        "tooltip-format-wifi": "{essid} // {frequency}GHz\n{ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
+        "interval": 3,
+        "on-click": "~/.config/hypr/scripts/wifi.sh menu",
+        "on-click-right": "~/.config/hypr/scripts/wifi.sh toggle"
+    },
+    "network#eth": {
+        "interface": "enp108s0",
+        "format-ethernet": "ETH {ipaddr}",
+        "format-disconnected": "",
+        "tooltip-format": "{ifname} // {ipaddr}/{cidr}"
+    },
+
+    "bluetooth": {
+        "format": "BT",
+        "format-off": "BT OFF",
+        "format-disabled": "BT OFF",
+        "format-connected": "BT ●",                  // name lives in the tooltip (keeps bar room for Spotify)
+        "format-connected-battery": "BT {device_battery_percentage}%",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias} // {device_address}",
+        "on-click": "kcmshell6 kcm_bluetooth",
+        "on-click-middle": "ghostty --class=tui.float -e bluetoothctl",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh bt"
+    },
+
+    "battery": {
+        "bat": "BAT0",
+        "interval": 10,
+        "states": { "warning": 20, "critical": 10 },
+        "format": "PWR {capacity}%",
+        "format-charging": "⚡ {capacity}%",
+        "format-plugged": "󰜗 {capacity}%",
+        "format-discharging": "PWR {capacity}%",
+        "tooltip-format": "{timeTo} // {power:0.1f}W"
+    },
+
+    "custom/rog": {
+        "exec": "~/.config/hypr/scripts/rog.sh status | sed -E 's#\\\"PRF ([A-Z]+)\\\"#\\\"❅ \\1\\\"#'",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "~/.config/hypr/scripts/rog.sh profile-next",
+        "on-click-right": "~/.config/hypr/scripts/rog.sh app",
+        "on-click-middle": "~/.config/hypr/scripts/rog.sh menu"
+    },
+
+    "custom/awake": {
+        "exec": "~/.config/hypr/scripts/awake.sh waybar winter",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 10,
+        "on-click": "~/.config/hypr/scripts/awake.sh toggle"
+    },
+
+    "custom/notification": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "󰜗 0",
+            "notification": "󰜗 ●",
+            "dnd-none": "⊘ DND",
+            "dnd-notification": "⊘ ●",
+            "inhibited-none": "󰜗 0",
+            "inhibited-notification": "󰜗 ●",
+            "dnd-inhibited-none": "⊘ DND",
+            "dnd-inhibited-notification": "⊘ ●"
+        },
+        "tooltip": true,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh dnd"
+    },
+
+    "tray": { "icon-size": 14, "spacing": 8 },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip-format": "POWER MENU",
+        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+    }
+}

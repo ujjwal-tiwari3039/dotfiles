@@ -22,7 +22,7 @@ action=${2:-copy}
 
 # ── menu: pick target+action from a rofi list ─────────────────────────
 if [[ $target == menu ]]; then
-    pkill -x rofi && exit 0
+    . ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle screenshot || exit 0
     choice=$(printf '%s\n' \
         "REGION  // copy" "REGION  // save" "REGION  // annotate" \
         "WINDOW  // copy" "WINDOW  // save" "WINDOW  // annotate" \
@@ -39,12 +39,15 @@ fi
 case $target in
     region)
         pidof slurp >/dev/null && exit 0          # already selecting
+        pkill -x hyprpicker 2>/dev/null || true   # clear any stray freeze overlay
+        freeze=""
+        trap '[[ -n $freeze ]] && kill "$freeze" 2>/dev/null' EXIT
         hyprpicker -r -z & freeze=$!              # freeze the screen while you drag
         sleep 0.1
         geom=$(slurp -d -b "${C_BG#\#}88" -c "${C_PRIMARY#\#}ff" -s "${C_PRIMARY#\#}14" -w 1)
-        kill $freeze 2>/dev/null
-        [[ -z $geom ]] && exit 0                  # Esc pressed
-        grim -g "$geom" "$tmp" ;;
+        [[ -z $geom ]] && exit 0                  # Esc pressed (trap kills $freeze)
+        grim -g "$geom" "$tmp"
+        kill "$freeze" 2>/dev/null; freeze="" ;;
     window)
         # geometry of the focused window from Hyprland, as "x,y wxh"
         geom=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')

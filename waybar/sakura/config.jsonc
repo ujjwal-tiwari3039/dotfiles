@@ -1,0 +1,284 @@
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  SAKURA DREAM // waybar layout (cute floating pills)              ║
+// ║  Layout & behavior live here; looks live in style.css.            ║
+// ║  Module docs: man waybar-<module>   (e.g. man waybar-battery)     ║
+// ║  Reload: save style.css (auto) or `pkill -SIGUSR2 waybar`         ║
+// ╚══════════════════════════════════════════════════════════════════╝
+{
+    "layer": "top",            // draw above windows
+    "position": "top",
+    "height": 34,
+    "margin-top": 6,           // floats a little off the screen edges
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 0,              // gaps between modules handled in CSS
+    "reload_style_on_change": true,
+
+    // ── Module order ──────────────────────────────────────────────────
+    "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window", "group/spotify", "mpris"],
+    "modules-center": ["clock"],
+    "modules-right":  [
+        "custom/recording",
+        "group/hud",                       // CPU // MEM // TEMP // GPU // FAN
+        "pulseaudio", "backlight",
+        "network#wifi", "network#eth", "bluetooth",
+        "battery", "custom/rog", "custom/awake", "custom/notification", "tray", "custom/power"
+    ],
+
+    // ── LEFT ──────────────────────────────────────────────────────────
+    "custom/logo": {
+        "format": "✿ sugrx",
+        "tooltip": false,
+        "on-click": "~/.config/hypr/scripts/launcher.sh drun"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        // hearts: filled = you are here, outline = has windows, dot = empty
+        "format-icons": {
+            "active": "", "special": "✦", "empty": "·", "default": "♡"
+        },
+        "persistent-workspaces": { "*": 5 },   // always show 1-5
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
+    },
+
+    "hyprland/window": {
+        "format": "♪ {title}",
+        "max-length": 40,
+        "separate-outputs": true,
+        "rewrite": { "♪ ": "" }               // hide when no window is focused
+    },
+
+    // ── CENTER ────────────────────────────────────────────────────────
+    "clock": {
+        "interval": 1,
+        "format": "☾ {:%H:%M · %a %d %b}",
+        "format-alt": "☾ {:%A, %d %B %Y · %H:%M:%S}",   // click to toggle
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "format": {
+                "today":  "<span color='#00f0ff'><b><u>{}</u></b></span>",
+                "weeks":  "<span color='#6b7a90'>W{}</span>",
+                "weekdays": "<span color='#ff2bd6'>{}</span>"
+            }
+        }
+    },
+
+    // ── RIGHT ─────────────────────────────────────────────────────────
+    // Spotify: a chip that slides open on hover (prev / play / next)
+    // + a themed hover card with album and progress. Hidden while Spotify is closed. spotify.sh does the work;
+    // other players (browser etc.) still show in "mpris" next to it.
+    "group/spotify": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 450,
+            "transition-left-to-right": true,
+            "children-class": "spotify-child"
+        },
+        "modules": ["custom/spotify", "custom/spotify-prev", "custom/spotify-play", "custom/spotify-next"]
+    },
+    "custom/spotify": {
+        "exec": "~/.config/waybar/scripts/spotify.sh leader sakura",
+        "return-type": "json",
+        "escape": false,
+        "on-click": "playerctl -p spotify play-pause",
+        "on-click-right": "playerctl -p spotify next",
+        "on-scroll-up": "playerctl -p spotify next",
+        "on-scroll-down": "playerctl -p spotify previous"
+    },
+    "custom/spotify-prev": {
+        "format": "󰒮",
+        "tooltip-format": "previous",
+        "on-click": "playerctl -p spotify previous"
+    },
+    "custom/spotify-play": {
+        "exec": "~/.config/waybar/scripts/spotify.sh play sakura",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "playerctl -p spotify play-pause"
+    },
+    "custom/spotify-next": {
+        "format": "󰒭",
+        "tooltip-format": "next",
+        "on-click": "playerctl -p spotify next"
+    },
+
+    "mpris": {
+        // {dynamic} joins only the fields that exist (no "‖ - " when artist is empty)
+        "format": "♪ {dynamic}",
+        "format-paused": "♪ paused · {dynamic}",
+        "dynamic-order": ["artist", "title"],
+        "dynamic-separator": " - ",
+        "max-length": 44,
+        "ignored-players": ["plasma-browser-integration", "spotify"],
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    // Shows "● REC" only while wf-recorder is running (script prints nothing otherwise)
+    "custom/recording": {
+        "exec": "~/.config/waybar/scripts/recording.sh | sed 's/● REC/● rec/'",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "pkill -INT -x wf-recorder"   // click to stop recording
+    },
+
+    // Three modules visually merged into one HUD readout
+    "group/hud": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory", "temperature", "custom/gpu", "custom/fan"]
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "cpu {usage}%",
+        "states": { "warning": 70, "critical": 90 },
+        "on-click": "~/.config/hypr/scripts/taskmgr.sh"
+    },
+    "memory": {
+        "interval": 3,
+        "format": " · mem {used:0.1f}g",
+        "tooltip-format": "RAM  {used:0.1f}G / {total:0.1f}G\nSWAP {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+        "states": { "warning": 75, "critical": 90 }
+    },
+    "temperature": {
+        // by device path: hwmonN numbers change between boots, this doesn't
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",       // "Package id 0" = whole CPU
+        "warning-threshold": 75,
+        "critical-threshold": 90,
+        "format": " · {temperatureC}°",
+        "interval": 3
+    },
+    // NVIDIA dGPU usage + temp; tooltip: VRAM, power, P-state
+    "custom/gpu": {
+        "exec": "~/.config/waybar/scripts/gpu.sh | sed -E 's#// GPU +#· gpu #; s#% ([0-9]+)°C#% · \\1°#'",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "ghostty --class=tui.float -e watch -n1 nvidia-smi"
+    },
+    // Highest fan rpm; tooltip: all three fans + mode. Click: fan mode menu.
+    // signal 9: fan.sh pokes waybar (pkill -RTMIN+9) after a mode change.
+    "custom/fan": {
+        "exec": "~/.config/waybar/scripts/fan.sh status | sed 's#// FAN #· fan #'",
+        "return-type": "json",
+        "interval": 3,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/fan.sh menu",
+        "on-click-right": "~/.config/waybar/scripts/fan.sh set auto"
+    },
+
+    "pulseaudio": {
+        "format": "♪ {volume}%",
+        "format-muted": "♪ shh",
+        "format-bluetooth": "♪ {volume}% ᛒ",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "max-volume": 150
+    },
+
+    "backlight": {
+        "device": "nvidia_wmi_ec_backlight",
+        "format": "☀ {percent}%",
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl set 5%-"
+    },
+
+    // Two network modules pinned to real interfaces, so the Cloudflare WARP
+    // tunnel never shows up as "the" connection.
+    "network#wifi": {
+        "interface": "wlo1",
+        "format-wifi": "☁ {essid}",
+        "format-disconnected": "☁ offline",
+        "format-disabled": "☁ off",
+        "tooltip-format-wifi": "{essid} // {frequency}GHz\n{ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
+        "interval": 3,
+        "on-click": "~/.config/hypr/scripts/wifi.sh menu",
+        "on-click-right": "~/.config/hypr/scripts/wifi.sh toggle"
+    },
+    "network#eth": {
+        "interface": "enp108s0",
+        "format-ethernet": "☁ wired",
+        "format-disconnected": "",                // hidden when unplugged
+        "tooltip-format": "{ifname} // {ipaddr}/{cidr}"
+    },
+
+    "bluetooth": {
+        "format": "ᛒ",
+        "format-off": "ᛒ off",
+        "format-disabled": "ᛒ off",
+        "format-connected": "ᛒ ●",                  // name lives in the tooltip (keeps bar room for Spotify)
+        "format-connected-battery": "ᛒ {device_battery_percentage}%",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias} // {device_address}",
+        "on-click": "kcmshell6 kcm_bluetooth",
+        "on-click-middle": "ghostty --class=tui.float -e bluetoothctl",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh bt"
+    },
+
+    "battery": {
+        "bat": "BAT0",
+        "interval": 10,
+        "states": { "warning": 20, "critical": 10 },
+        "format": " {capacity}%",
+        "format-charging": "⚡ {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-discharging": " {capacity}%",
+        "tooltip-format": "{timeTo} // {power:0.1f}W"
+    },
+
+    // ASUS performance profile (asusctl). Click: next, right-click: ROG menu.
+    // signal 8: rog.sh pokes waybar (pkill -RTMIN+8) so it updates instantly.
+    "custom/rog": {
+        "exec": "~/.config/hypr/scripts/rog.sh status | sed -E 's#\\\"PRF ([A-Z]+)\\\"#\\\"✦ \\L\\1\\\"#'",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "~/.config/hypr/scripts/rog.sh profile-next",
+        "on-click-right": "~/.config/hypr/scripts/rog.sh app",
+        "on-click-middle": "~/.config/hypr/scripts/rog.sh menu"
+    },
+
+    // Stay Awake mode: keeps PC awake & keyboard lights glowing. Click to toggle.
+    "custom/awake": {
+        "exec": "~/.config/hypr/scripts/awake.sh waybar sakura",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 10,
+        "on-click": "~/.config/hypr/scripts/awake.sh toggle"
+    },
+
+    // Notification count + DND state, live from swaync. Click = control center.
+    "custom/notification": {
+        "exec": "swaync-client -swb",          // -swb: subscribe, waybar JSON format
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "✉",
+            "notification": "✉ •",
+            "dnd-none": "☾ zzz",
+            "dnd-notification": "☾ zzz •",
+            "inhibited-none": "✉",
+            "inhibited-notification": "✉ •",
+            "dnd-inhibited-none": "☾ zzz",
+            "dnd-inhibited-notification": "☾ zzz •"
+        },
+        "tooltip": true,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh dnd"
+    },
+
+    "tray": { "icon-size": 14, "spacing": 8 },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip-format": "POWER MENU",
+        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+    }
+}

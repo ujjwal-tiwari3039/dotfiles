@@ -7,7 +7,7 @@
 #  and it shows up here automatically; nothing to maintain by hand.
 #  Type to filter (e.g. "shot", "work", "vol"). Esc / Enter closes.
 # ──────────────────────────────────────────────────────────────────────
-pkill -x rofi && exit 0
+. ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle cheatsheet || exit 0
 
 # modmask bits -> names (Hyprland/XKB): 64 SUPER, 4 CTRL, 8 ALT, 1 SHIFT
 rows=$(hyprctl binds -j | jq -r '

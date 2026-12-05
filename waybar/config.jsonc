@@ -7,19 +7,22 @@
 {
     "layer": "top",            // draw above windows
     "position": "top",
-    "height": 26,
+    "height": 30,
+    "margin-top": 6,
+    "margin-left": 8,
+    "margin-right": 8,
     "spacing": 0,              // gaps between modules handled in CSS
     "reload_style_on_change": true,
 
     // ── Module order ──────────────────────────────────────────────────
-    "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window", "mpris"],
+    "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window", "group/spotify", "mpris"],
     "modules-center": ["clock"],
     "modules-right":  [
         "custom/recording",
-        "group/hud",                       // CPU // MEM // TEMP
+        "group/hud",                       // CPU // MEM // TEMP // GPU // FAN
         "pulseaudio", "backlight",
         "network#wifi", "network#eth", "bluetooth",
-        "battery", "custom/rog", "custom/notification", "tray", "custom/power"
+        "battery", "custom/rog", "custom/awake", "custom/notification", "tray", "custom/power"
     ],
 
     // ── LEFT ──────────────────────────────────────────────────────────
@@ -67,6 +70,44 @@
     },
 
     // ── RIGHT ─────────────────────────────────────────────────────────
+    // Spotify: a chip that slides open on hover (prev / play / next)
+    // + a themed hover card with album and progress. Hidden while Spotify is closed. spotify.sh does the work;
+    // other players (browser etc.) still show in "mpris" next to it.
+    "group/spotify": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 120,
+            "transition-left-to-right": true,
+            "children-class": "spotify-child"
+        },
+        "modules": ["custom/spotify", "custom/spotify-prev", "custom/spotify-play", "custom/spotify-next"]
+    },
+    "custom/spotify": {
+        "exec": "~/.config/waybar/scripts/spotify.sh leader cyber",
+        "return-type": "json",
+        "escape": false,
+        "on-click": "playerctl -p spotify play-pause",
+        "on-click-right": "playerctl -p spotify next",
+        "on-scroll-up": "playerctl -p spotify next",
+        "on-scroll-down": "playerctl -p spotify previous"
+    },
+    "custom/spotify-prev": {
+        "format": "󰒮",
+        "tooltip-format": "previous",
+        "on-click": "playerctl -p spotify previous"
+    },
+    "custom/spotify-play": {
+        "exec": "~/.config/waybar/scripts/spotify.sh play cyber",
+        "return-type": "json",
+        "interval": 1,
+        "on-click": "playerctl -p spotify play-pause"
+    },
+    "custom/spotify-next": {
+        "format": "󰒭",
+        "tooltip-format": "next",
+        "on-click": "playerctl -p spotify next"
+    },
+
     "mpris": {
         // {dynamic} joins only the fields that exist (no "‖ - " when artist is empty)
         "format": "▸ {dynamic}",
@@ -74,7 +115,7 @@
         "dynamic-order": ["artist", "title"],
         "dynamic-separator": " - ",
         "max-length": 44,
-        "ignored-players": ["plasma-browser-integration"],
+        "ignored-players": ["plasma-browser-integration", "spotify"],
         "on-click": "playerctl play-pause",
         "on-click-right": "playerctl next",
         "on-scroll-up": "playerctl next",
@@ -92,13 +133,13 @@
     // Three modules visually merged into one HUD readout
     "group/hud": {
         "orientation": "horizontal",
-        "modules": ["cpu", "memory", "temperature"]
+        "modules": ["cpu", "memory", "temperature", "custom/gpu", "custom/fan"]
     },
     "cpu": {
         "interval": 2,
         "format": "CPU {usage:>2}%",
         "states": { "warning": 70, "critical": 90 },
-        "on-click": "ghostty --class=tui.float -e htop"
+        "on-click": "~/.config/hypr/scripts/taskmgr.sh"
     },
     "memory": {
         "interval": 3,
@@ -114,6 +155,23 @@
         "critical-threshold": 90,
         "format": " // TEMP {temperatureC}°C",
         "interval": 3
+    },
+    // NVIDIA dGPU usage + temp; tooltip: VRAM, power, P-state
+    "custom/gpu": {
+        "exec": "~/.config/waybar/scripts/gpu.sh",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "ghostty --class=tui.float -e watch -n1 nvidia-smi"
+    },
+    // Highest fan rpm; tooltip: all three fans + mode. Click: fan mode menu.
+    // signal 9: fan.sh pokes waybar (pkill -RTMIN+9) after a mode change.
+    "custom/fan": {
+        "exec": "~/.config/waybar/scripts/fan.sh status",
+        "return-type": "json",
+        "interval": 3,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/fan.sh menu",
+        "on-click-right": "~/.config/waybar/scripts/fan.sh set auto"
     },
 
     "pulseaudio": {
@@ -142,8 +200,8 @@
         "format-disabled": "NET OFF",
         "tooltip-format-wifi": "{essid} // {frequency}GHz\n{ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
         "interval": 3,
-        "on-click": "ghostty --class=tui.float -e nmtui",
-        "on-click-right": "nm-connection-editor"
+        "on-click": "~/.config/hypr/scripts/wifi.sh menu",
+        "on-click-right": "~/.config/hypr/scripts/wifi.sh toggle"
     },
     "network#eth": {
         "interface": "enp108s0",
@@ -156,12 +214,13 @@
         "format": "BT ON",
         "format-off": "BT OFF",
         "format-disabled": "BT OFF",
-        "format-connected": "BT {device_alias}",
-        "format-connected-battery": "BT {device_alias} {device_battery_percentage}%",
+        "format-connected": "BT ●",                  // name lives in the tooltip (keeps bar room for Spotify)
+        "format-connected-battery": "BT {device_battery_percentage}%",
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias} // {device_address}",
-        "on-click": "ghostty --class=tui.float -e bluetoothctl",
-        "on-click-right": "bluetoothctl power toggle 2>/dev/null || (bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on)"
+        "on-click": "kcmshell6 kcm_bluetooth",
+        "on-click-middle": "ghostty --class=tui.float -e bluetoothctl",
+        "on-click-right": "~/.config/hypr/scripts/toggle.sh bt"
     },
 
     "battery": {
@@ -183,7 +242,18 @@
         "interval": 30,
         "signal": 8,
         "on-click": "~/.config/hypr/scripts/rog.sh profile-next",
-        "on-click-right": "~/.config/hypr/scripts/rog.sh menu"
+        "on-click-right": "~/.config/hypr/scripts/rog.sh app",
+        "on-click-middle": "~/.config/hypr/scripts/rog.sh menu"
+    },
+
+    // Stay Awake mode: keeps PC awake & keyboard lights glowing. Click to toggle.
+    // signal 10: awake.sh pokes waybar (pkill -RTMIN+10) on state change.
+    "custom/awake": {
+        "exec": "~/.config/hypr/scripts/awake.sh waybar cyber",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 10,
+        "on-click": "~/.config/hypr/scripts/awake.sh toggle"
     },
 
     // Notification count + DND state, live from swaync. Click = control center.

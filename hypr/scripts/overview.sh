@@ -15,7 +15,7 @@ if hyprctl plugin list 2>/dev/null | grep -qi hyprexpo; then
     [[ $out == ok* ]] && exit 0
 fi
 
-pkill -x rofi && exit 0
+. ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle overview || exit 0
 
 # Fallback: every window as "[WS] class  title", sorted by workspace.
 # -format i returns the selected row index; we map it back to the window address.

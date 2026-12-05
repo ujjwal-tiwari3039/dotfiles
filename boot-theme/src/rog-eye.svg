@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 400 200">
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="eye" fill="none" stroke-linejoin="miter" stroke-width="2.6">
+      <!-- upper blade: long swoosh rising to a sharp tip -->
+      <path d="M60,106 C130,56 236,22 388,10 C298,36 210,66 148,106 C120,103 88,103 60,106 Z"/>
+      <!-- lower eye body with the inner cut -->
+      <path d="M150,122 C210,78 300,48 384,34 C352,92 300,142 236,164 C196,176 166,168 150,150 Z"/>
+      <path d="M182,146 C214,118 266,92 330,74 C306,110 268,136 228,148 C208,154 192,152 182,146 Z"/>
+      <!-- left wing -->
+      <path d="M12,96 L104,110 L86,132 Z"/>
+    </g>
+  </defs>
+  <!-- chromatic aberration: magenta + cyan offset, white core -->
+  <use href="#eye" stroke="@SECONDARY@" opacity="0.75" transform="translate(-3,1.5)" filter="url(#glow)"/>
+  <use href="#eye" stroke="@PRIMARY@" filter="url(#glow)"/>
+  <use href="#eye" stroke="@CORE@" stroke-width="0.9"/>
+</svg>

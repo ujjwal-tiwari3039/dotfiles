@@ -1,0 +1,185 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  SAKURA DREAM // swaync style  (GTK4 CSS)                         ║
+   ║  Soft rounded plum twilight clouds, pastel pink/lavender pills,   ║
+   ║  bubbly Fredoka font.                                             ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+@import url("../theme/out/colors.css");
+
+* {
+    font-family: "Fredoka", "Noto Sans Symbols", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13px;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+}
+
+.notification-row { background: transparent; padding: 0; margin: 5px 0; }
+.notification-row:focus { background: transparent; }
+.notification-row .notification-background { padding: 0; }
+
+.notification-row .notification-background .notification {
+    background: alpha(@bg, 0.94);
+    border: 1.5px solid alpha(@primary, 0.40);
+    border-radius: 18px;
+    padding: 2px;
+    margin: 0;
+}
+.notification-row .notification-background .notification.low { border-color: alpha(@border, 0.8); }
+.notification-row .notification-background .notification.critical {
+    border-color: @crit;
+    background: mix(@bg, @crit, 0.08);
+}
+
+.notification-default-action { background: transparent; border-radius: 16px; padding: 10px 12px; }
+.notification-default-action:hover { background: alpha(@surface, 0.85); }
+
+.notification-content .app-icon,
+.notification-content .image { margin-right: 10px; border-radius: 12px; }
+.notification-content .text-box .summary { color: @primary; font-weight: 600; }
+.notification.critical .notification-content .text-box .summary { color: @crit; }
+.notification-content .text-box .time { color: @fg-muted; font-size: 11px; margin-right: 24px; }
+.notification-content .text-box .body { color: @fg-dim; margin-top: 2px; }
+
+.notification-content progressbar { min-height: 6px; margin-top: 6px; }
+.notification-content progressbar trough   { background: @surface-hi; border-radius: 999px; min-height: 6px; }
+.notification-content progressbar progress { background: linear-gradient(90deg, @primary, @secondary); border-radius: 999px; min-height: 6px; }
+
+.notification-action { background: transparent; margin: 4px 6px 6px 6px; }
+.notification-action > button,
+.notification-row .notification-background .notification .notification-action > button {
+    background: @surface;
+    color: @fg;
+    border: 1px solid alpha(@primary, 0.35);
+    border-radius: 14px;
+    padding: 4px 10px;
+    margin: 0 3px;
+    font-weight: 600;
+}
+.notification-action > button:hover { background: @primary; color: @bg; border-color: @primary; }
+
+.close-button {
+    background: alpha(@surface, 0.85);
+    color: @fg-dim;
+    border-radius: 999px;
+    min-width: 22px; min-height: 22px;
+    margin: 8px 8px 0 0;
+    padding: 0;
+}
+.close-button:hover { background: @crit; color: @bg; }
+.floating-notifications { background: transparent; }
+
+.control-center {
+    background: alpha(@bg, 0.93);
+    border: 2px solid alpha(@primary, 0.45);
+    border-radius: 22px;
+    padding: 6px;
+}
+.control-center .control-center-list { background: transparent; }
+.control-center .control-center-list-placeholder { color: @fg-muted; }
+
+.widget { margin: 2px 4px; padding: 8px 10px; }
+
+.widget-label {
+    background: linear-gradient(90deg, @primary, @secondary);
+    border-radius: 16px;
+    padding: 6px 14px;
+    margin: 6px 8px 4px 8px;
+}
+.widget-label > label { font-weight: 700; color: @bg; }
+
+.widget-buttons-grid { padding: 8px 8px 6px 8px; }
+.widget-buttons-grid flowboxchild { padding: 0; margin: 2px; }
+.widget-buttons-grid flowboxchild > button {
+    background: @surface;
+    color: @fg-dim;
+    border: 1px solid alpha(@primary, 0.25);
+    border-radius: 14px;
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 0;
+}
+.widget-buttons-grid flowboxchild > button:hover { border-color: @primary; color: @primary; }
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+    background: linear-gradient(135deg, @primary, @secondary);
+    color: @bg;
+    border-color: @primary;
+}
+
+.widget-volume, .widget-backlight {
+    background: alpha(@surface, 0.65);
+    border-radius: 16px;
+    padding: 6px 12px;
+    margin: 4px 8px;
+}
+.widget-volume > box > label,
+.widget-backlight > label,
+.widget-volume label, .widget-backlight label {
+    color: @fg-dim;
+    font-weight: 600;
+    min-width: 34px;
+}
+scale { padding: 0; margin: 0 6px; }
+scale trough { background: @surface-hi; border-radius: 999px; min-height: 7px; border: none; }
+scale highlight { background: linear-gradient(90deg, @primary, @secondary); border-radius: 999px; min-height: 7px; }
+.widget-backlight scale highlight { background: @secondary; }
+scale slider { background: @fg; border: 2px solid @primary; border-radius: 999px; min-width: 14px; min-height: 14px; margin: -4px 0; }
+.widget-volume button { background: transparent; color: @primary; border: none; padding: 0 4px; }
+.per-app-volume { background: @bg-alt; border-radius: 12px; padding: 6px 8px; margin-top: 6px; }
+
+.widget-mpris { padding: 4px 8px; }
+.widget-mpris .widget-mpris-player {
+    background: @surface;
+    border: 1px solid alpha(@secondary, 0.45);
+    border-radius: 16px;
+    padding: 10px;
+    margin: 0;
+}
+.widget-mpris .widget-mpris-player .mpris-background { filter: none; opacity: 0; }
+.widget-mpris .widget-mpris-title    { color: @primary; font-weight: 600; }
+.widget-mpris .widget-mpris-subtitle { color: @fg-dim; }
+.widget-mpris button { background: @bg-alt; color: @fg; border-radius: 999px; padding: 4px 8px; margin: 0 2px; }
+.widget-mpris button:hover { background: @secondary; color: @bg; }
+.widget-mpris > box > button { background: transparent; color: @fg-muted; }
+
+.widget-title { padding: 8px 10px 4px 10px; margin: 6px 8px 0 8px; border-top: 1px solid alpha(@primary, 0.25); }
+.widget-title > label { color: @fg-dim; font-weight: 600; }
+.widget-title > button {
+    background: alpha(@crit, 0.15);
+    color: @crit;
+    border: 1px solid alpha(@crit, 0.5);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-weight: 600;
+}
+.widget-title > button:hover { background: @crit; color: @bg; }
+
+.control-center .notification-row { margin: 4px 8px; }
+.notification-group { background: transparent; }
+.notification-group .notification-group-headers { color: @fg-dim; }
+.blank-window { background: transparent; }
+
+/* ══════════════════════════ MOTION // SAKURA ═════════════════════════ */
+/* each new notification blooms in with a soft pink halo that fades away */
+.notification-row .notification-background .notification {
+    animation: notif-bloom 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    transition: box-shadow 400ms ease, border-color 400ms ease;
+}
+@keyframes notif-bloom {
+    0%   { opacity: 0; box-shadow: 0 0 0 alpha(@primary, 0); }
+    40%  { opacity: 1; box-shadow: 0 0 18px alpha(@primary, 0.70); }
+    100% { opacity: 1; box-shadow: 0 0 4px alpha(@primary, 0.15); }
+}
+.notification-row:hover .notification-background .notification { box-shadow: 0 0 12px alpha(@secondary, 0.55); }
+/* critical: a worried little heartbeat */
+.notification-row .notification-background .notification.critical { animation: notif-bloom 900ms ease-out 1, worry 1.6s ease-in-out 900ms infinite; }
+@keyframes worry {
+    0%   { box-shadow: 0 0 4px alpha(@crit, 0.3); }
+    20%  { box-shadow: 0 0 16px alpha(@crit, 0.8); }
+    40%  { box-shadow: 0 0 6px alpha(@crit, 0.3); }
+    60%  { box-shadow: 0 0 16px alpha(@crit, 0.8); }
+    100% { box-shadow: 0 0 4px alpha(@crit, 0.3); }
+}
+.widget-buttons-grid flowboxchild > button { transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.widget-buttons-grid flowboxchild > button.toggle:checked { box-shadow: 0 0 10px alpha(@primary, 0.6); }

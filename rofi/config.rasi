@@ -35,7 +35,7 @@ configuration {
     kb-row-up: "Up,Control+k";
     kb-remove-to-eol: "";             /* frees Control+k for row-up */
     kb-accept-entry: "Return,KP_Enter";
-    kb-cancel: "Escape,Super+d,Super+space";   /* the open-key also closes it */
+    kb-cancel: "Escape";               /* Hyprland keybind scripts handle toggle-close without racing rofi */
 }
 
 @theme "~/.config/rofi/cyber.rasi"

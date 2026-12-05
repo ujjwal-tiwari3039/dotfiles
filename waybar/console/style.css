@@ -1,0 +1,334 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  MINT CONSOLE // waybar style                                     ║
+   ║  Chunky handheld-console bar: mint casing, thick dark outline,    ║
+   ║  modules as candy-colored plastic buttons, Rubik.                 ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+@import "../../theme/out/colors.css";
+
+* {
+    font-family: "Rubik", "Noto Sans Symbols", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background-color: alpha(@bg, 0.56);
+    background-image:
+        linear-gradient(180deg,
+            alpha(@fg, 0.14) 0%,
+            alpha(@fg, 0.04) 38%,
+            alpha(@bg, 0.00) 52%,
+            alpha(@bg, 0.26) 100%),
+        linear-gradient(90deg,
+            alpha(@primary, 0.09) 0%,
+            transparent 30%,
+            transparent 70%,
+            alpha(@secondary, 0.10) 100%),
+        repeating-linear-gradient(135deg,
+            alpha(@fg, 0.030) 0px,
+            alpha(@fg, 0.030) 1px,
+            transparent 1px,
+            transparent 5px);
+    color: @fg;
+    border: 1px solid alpha(@primary, 0.42);
+    border-top-color: alpha(@fg, 0.24);
+    border-radius: 14px;
+    box-shadow:
+        inset 0 1px 0 alpha(@fg, 0.18),
+        inset 0 -1px 0 alpha(@info, 0.22);
+}
+
+tooltip {
+    background-color: alpha(@bg, 0.72);
+    background-image:
+        linear-gradient(180deg, alpha(@fg, 0.12) 0%, transparent 45%),
+        repeating-linear-gradient(135deg,
+            alpha(@fg, 0.025) 0px, alpha(@fg, 0.025) 1px,
+            transparent 1px, transparent 5px);
+    border: 1px solid alpha(@primary, 0.55);
+    border-top-color: alpha(@fg, 0.28);
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 alpha(@fg, 0.16);
+}
+tooltip label { color: @fg; padding: 2px 6px; }
+
+.modules-left > widget > *,
+.modules-center > widget > *,
+.modules-right > widget > * {
+    padding: 0 10px;
+    margin: 2px 1px;
+    color: @fg;
+}
+
+.modules-right > widget > * {
+    border-left: 1px solid alpha(@fg, 0.10);
+}
+
+#window.empty, #mpris.stopped { padding: 0; margin: 0; border: none; }
+
+/* ── LEFT ─────────────────────────────────────────────────────────── */
+#custom-logo {
+    color: @bg;
+    background: linear-gradient(120deg, @primary, @secondary);
+    border-radius: 7px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 0 12px;
+    margin: 3px 4px 3px 4px;
+}
+#custom-logo:hover { background: @secondary; }
+
+#workspaces { padding: 0 4px; }
+#workspaces button {
+    padding: 0 6px;
+    margin: 3px 1px;
+    color: @fg-muted;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+#workspaces button.empty  { color: @fg-muted; }
+#workspaces button:not(.empty) { color: @fg-dim; }
+#workspaces button.active {
+    color: @primary;
+    background: alpha(@primary, 0.14);
+    font-size: 15px;
+}
+#workspaces button.urgent { color: @crit; }
+#workspaces button:hover  { color: @secondary; background: alpha(@secondary, 0.12); }
+
+#window { color: @fg-dim; }
+
+/* ── CENTER ───────────────────────────────────────────────────────── */
+#clock {
+    color: @secondary;
+    background-color: alpha(@surface, 0.48);
+    background-image: linear-gradient(180deg, alpha(@fg, 0.12) 0%, transparent 55%);
+    border: 1px solid alpha(@primary, 0.55);
+    border-top-color: alpha(@fg, 0.26);
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    padding: 0 14px;
+    margin: 3px 0;
+}
+
+/* ── RIGHT ────────────────────────────────────────────────────────── */
+#mpris          { color: @secondary; }
+#mpris.paused   { color: @fg-dim; }
+
+#custom-recording {
+    background: @crit;
+    color: @bg;
+    border-radius: 6px;
+    font-weight: 700;
+    margin: 3px 4px;
+}
+#custom-recording.blink { background: alpha(@crit, 0.55); }
+
+#hud { border-left: 1px solid alpha(@fg, 0.10); padding: 0 10px; }
+#hud > widget > * { padding: 0; border: none; margin: 0; }
+#cpu, #memory, #temperature, #custom-gpu, #custom-fan { color: @ok; }
+#cpu.warning,  #memory.warning,  #temperature.warning,  #custom-gpu.warning  { color: @warn; }
+#cpu.critical, #memory.critical, #temperature.critical, #custom-gpu.critical { color: @crit; }
+#custom-gpu.off    { color: @fg-muted; }
+#custom-fan.silent { color: @info; }
+#custom-fan.cool   { color: @ok; }
+#custom-fan.max    { color: @warn; }
+#custom-gpu, #custom-fan { margin-left: 6px; }
+
+#pulseaudio       { color: @fg; }
+#pulseaudio.muted { color: @fg-muted; }
+#backlight        { color: @secondary; }
+
+#network          { color: @primary; }
+#network.disconnected, #network.disabled { color: @warn; }
+
+#bluetooth            { color: @fg-dim; }
+#bluetooth.connected  { color: @info; }
+#bluetooth.off, #bluetooth.disabled { color: @fg-muted; }
+
+#battery              { color: @ok; }
+#battery.charging, #battery.plugged { color: @secondary; }
+#battery.warning:not(.charging)     { color: @warn; }
+#battery.critical:not(.charging)    {
+    color: @bg;
+    background: @crit;
+    border-radius: 6px;
+    animation: pulse-crit 1s ease-in-out infinite;
+}
+@keyframes pulse-crit { 50% { background: alpha(@crit, 0.35); } }
+
+#custom-rog             { color: @fg-dim; }
+#custom-rog.balanced    { color: @info; }
+#custom-rog.performance { color: @primary; }
+
+#custom-awake           { color: @fg-muted; }
+#custom-awake.on        {
+    color: @secondary;
+    font-weight: 700;
+    animation: awake-orbit 3s ease-in-out infinite;
+}
+@keyframes awake-orbit {
+    0%   { color: @primary;   text-shadow: 0 0 6px alpha(@primary, 0.75); }
+    50%  { color: @secondary; text-shadow: 0 0 10px alpha(@secondary, 0.95); }
+    100% { color: @primary;   text-shadow: 0 0 6px alpha(@primary, 0.75); }
+}
+
+#custom-notification                  { color: @fg-dim; }
+#custom-notification.notification     { color: @primary; }
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification { color: @info; }
+
+#tray { padding: 0 8px; }
+#tray > .needs-attention { background: alpha(@primary, 0.45); border-radius: 6px; }
+
+#custom-power {
+    color: @crit;
+    padding: 0 12px;
+    margin: 3px 4px 3px 2px;
+    border-radius: 6px;
+}
+#custom-power:hover { background: @crit; color: @bg; }
+
+/* ═══════════════════════ MOTION // MINT CONSOLE ══════════════════════
+   Toy plastic: thick outlines, buttons that "press" down on hover,
+   little hops and blinking LEDs. */
+
+* { font-weight: 600; }
+
+/* casing: solid mint-dark plastic with a thick outline + bottom "lip" */
+window#waybar {
+    background-color: alpha(@bg, 0.88);
+    background-image: linear-gradient(180deg, alpha(@primary, 0.16) 0%, alpha(@primary, 0.04) 60%, transparent 100%);
+    border: 3px solid @primary;
+    border-radius: 18px;
+    box-shadow: inset 0 -3px 0 alpha(#000000, 0.35);
+}
+tooltip { border: 2px solid @primary; border-radius: 12px; background-color: @bg; background-image: none; }
+
+.modules-right > widget > * { border-left: none; }
+
+/* logo: the yellow start button */
+#custom-logo {
+    color: @bg;
+    background: @secondary;
+    border: 2px solid alpha(#000000, 0.45);
+    border-radius: 12px;
+    box-shadow: inset 0 -3px 0 alpha(#000000, 0.25);
+    animation: start-blink 2.4s steps(1) infinite;
+}
+#custom-logo:hover { background: @fg; }
+@keyframes start-blink { 50% { color: alpha(@bg, 0.45); } }
+
+/* workspaces: colored buttons, one color per slot */
+#workspaces button { font-size: 15px; border-radius: 999px; padding: 0 7px; }
+#workspaces button:nth-child(1).active, #workspaces button:nth-child(1):not(.empty) { color: @secondary; }
+#workspaces button:nth-child(2).active, #workspaces button:nth-child(2):not(.empty) { color: @crit; }
+#workspaces button:nth-child(3).active, #workspaces button:nth-child(3):not(.empty) { color: @info; }
+#workspaces button:nth-child(4).active, #workspaces button:nth-child(4):not(.empty) { color: @ok; }
+#workspaces button:nth-child(5).active, #workspaces button:nth-child(5):not(.empty) { color: @primary; }
+#workspaces button.active {
+    background: alpha(@fg, 0.10);
+    font-size: 17px;
+    animation: hop 1.6s ease-in-out infinite;
+}
+@keyframes hop {
+    0%       { margin-top: 3px; margin-bottom: 3px; }
+    100%     { margin-top: 3px; margin-bottom: 3px; }
+    50%      { margin-top: 0px; margin-bottom: 6px; }
+}
+#workspaces button.urgent { animation: alarm 0.6s steps(1) infinite; }
+@keyframes alarm { 50% { color: @bg; background: @crit; } }
+
+/* clock: a little mint LCD screen */
+#clock {
+    color: @bg;
+    background: @fg;
+    background-image: repeating-linear-gradient(180deg, alpha(@primary, 0.20) 0px, alpha(@primary, 0.20) 1px, transparent 1px, transparent 3px);
+    border: 2px solid alpha(#000000, 0.45);
+    border-radius: 10px;
+    box-shadow: inset 0 2px 0 alpha(#000000, 0.18);
+    font-weight: 700;
+}
+
+/* right side: every group is a plastic button in a button color */
+#pulseaudio, #backlight, #network, #bluetooth, #battery, #custom-rog, #custom-awake, #custom-notification {
+    border-radius: 10px;
+    margin: 4px 2px;
+    padding: 0 10px;
+    box-shadow: inset 0 -3px 0 alpha(#000000, 0.25);
+    transition: margin 120ms ease-out, box-shadow 120ms ease-out, background-color 200ms ease;
+}
+#pulseaudio  { background: alpha(@secondary, 0.16); color: @secondary; }
+#backlight   { background: alpha(@warn, 0.16);      color: @warn; }
+#network     { background: alpha(@info, 0.18);      color: @info; }
+#bluetooth   { background: alpha(@info, 0.12);      color: @fg-dim; }
+#battery     { background: alpha(@ok, 0.16);        color: @ok; }
+#custom-rog  { background: alpha(@primary, 0.14);   color: @primary; }
+#custom-awake { background: alpha(@fg, 0.06); }
+#custom-notification { background: alpha(@crit, 0.14); color: @fg-dim; }
+
+/* hover = the button gets pressed in */
+#pulseaudio:hover, #backlight:hover, #network:hover, #bluetooth:hover, #battery:hover,
+#custom-rog:hover, #custom-awake:hover, #custom-notification:hover {
+    margin-top: 6px; margin-bottom: 2px;
+    box-shadow: inset 0 2px 0 alpha(#000000, 0.30);
+    background-color: alpha(@fg, 0.16);
+}
+
+#custom-awake.on { color: @ok; animation: led 1.2s steps(1) infinite; }
+@keyframes led { 50% { color: alpha(@ok, 0.35); } }
+
+#custom-notification.notification { color: @crit; animation: led-red 1s steps(1) infinite; }
+@keyframes led-red { 50% { color: @fg; } }
+
+#custom-power { color: @crit; border-radius: 999px; }
+#custom-power:hover { background: @crit; color: @fg; box-shadow: inset 0 2px 0 alpha(#000000, 0.3); }
+#custom-recording { border-radius: 10px; }
+
+/* ═══════════════════════ SPOTIFY // MINT CONSOLE ════════════════════
+   A cartridge label in the bar; hover = the drawer side-scrolls open and
+   the controls hop in like game buttons; each button presses in on hover. */
+#spotify { padding: 0; margin: 0; border: none; background: transparent; }
+#custom-spotify {
+    color: @secondary;
+    background: alpha(@secondary, 0.14);
+    border-radius: 10px;
+    margin: 4px 2px;
+    padding: 0 10px;
+    box-shadow: inset 0 -3px 0 alpha(#000000, 0.25);
+    transition: margin 120ms ease-out, box-shadow 120ms ease-out, background-color 200ms ease;
+}
+#custom-spotify.paused  { color: @fg-dim; background: alpha(@fg, 0.06); }
+#spotify:hover #custom-spotify { background-color: alpha(@secondary, 0.26); }
+#custom-spotify-prev, #custom-spotify-play, #custom-spotify-next {
+    border-radius: 999px;
+    margin: 4px 2px;
+    padding: 0 8px;
+    box-shadow: inset 0 -3px 0 alpha(#000000, 0.25);
+    transition: margin 120ms ease-out, box-shadow 120ms ease-out, background-color 200ms ease;
+}
+#custom-spotify-prev     { color: @info;    background: alpha(@info, 0.18); }
+#custom-spotify-play     { color: @ok;      background: alpha(@ok, 0.18); }
+#custom-spotify-next     { color: @crit;    background: alpha(@crit, 0.16); }
+@keyframes spot-blink { 50% { color: alpha(@fg-muted, 0.25); } }
+#spotify:hover #custom-spotify-prev, #spotify:hover #custom-spotify-play, #spotify:hover #custom-spotify-next { animation: spot-hop 420ms ease-out 1; }
+@keyframes spot-hop {
+    0%   { margin-top: 4px; margin-bottom: 4px; }
+    40%  { margin-top: 0px; margin-bottom: 8px; }
+    70%  { margin-top: 5px; margin-bottom: 3px; }
+    100% { margin-top: 4px; margin-bottom: 4px; }
+}
+#custom-spotify-prev:hover, #custom-spotify-play:hover, #custom-spotify-next:hover {
+    animation: none;
+    margin-top: 6px; margin-bottom: 2px;
+    box-shadow: inset 0 2px 0 alpha(#000000, 0.30);
+    background-color: alpha(@fg, 0.16);
+}

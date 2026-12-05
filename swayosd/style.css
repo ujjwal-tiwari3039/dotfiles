@@ -4,14 +4,13 @@
    ║  Colors: theme/out/colors.css                                     ║
    ╚══════════════════════════════════════════════════════════════════╝ */
 @import url("../theme/out/colors.css");
+@import url("../theme/out/shape.css");   /* corner radius + UI font of the active theme */
 
 window#osd {
     background: alpha(@bg, 0.96);
     border: 1px solid @primary;
-    border-radius: 0;
     padding: 8px 14px;
 }
-window#osd * { font-family: "JetBrainsMono Nerd Font", monospace; border-radius: 0; }
 
 window#osd #container { margin: 0; }
 

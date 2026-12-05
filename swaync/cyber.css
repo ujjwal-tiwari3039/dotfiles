@@ -1,0 +1,204 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  CYBER MACHINE // swaync style  (GTK4 CSS)                        ║
+   ║  Popups look like terminal log lines; the panel is a flat HUD.    ║
+   ║  Colors: theme/out/colors.css. Never hardcode hex here.           ║
+   ║  Live-reload after editing:  swaync-client -rs                    ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+@import url("../theme/out/colors.css");
+@import url("../theme/out/shape.css");
+
+* {
+    font-size: 12px;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+}
+
+/* ══════════════════════ NOTIFICATIONS (popups + list) ═══════════════ */
+.notification-row { background: transparent; padding: 0; margin: 3px 0; }
+.notification-row:focus { background: transparent; }
+
+.notification-row .notification-background { padding: 0; }
+
+.notification-row .notification-background .notification {
+    background: @bg;
+    border: 1px solid @border;
+    border-left: 2px solid @primary;
+    padding: 0;
+    margin: 0;
+}
+.notification-row .notification-background .notification.low      { border-left-color: @fg-muted; }
+.notification-row .notification-background .notification.critical {
+    border-left-color: @crit;
+    border-color: alpha(@crit, 0.6);
+    background: mix(@bg, @crit, 0.06);
+}
+
+.notification-default-action { background: transparent; padding: 8px 10px; }
+.notification-default-action:hover { background: @surface; }
+
+.notification-content .app-icon,
+.notification-content .image { margin-right: 10px; }
+
+.notification-content .text-box .summary {
+    color: @primary;
+    font-weight: 700;
+}
+.notification.critical .notification-content .text-box .summary { color: @crit; }
+.notification-content .text-box .time {
+    color: @fg-muted;
+    font-size: 10px;
+    margin-right: 22px;
+}
+.notification-content .text-box .body {
+    color: @fg-dim;
+    margin-top: 2px;
+}
+
+.notification-content progressbar { min-height: 4px; margin-top: 6px; }
+.notification-content progressbar trough   { background: @surface-hi; min-height: 4px; }
+.notification-content progressbar progress { background: @primary;    min-height: 4px; }
+
+.notification-action { background: transparent; margin: 0; }
+.notification-action > button,
+.notification-row .notification-background .notification .notification-action > button {
+    background: @bg-alt;
+    color: @fg;
+    border: 1px solid @border;
+    border-top: none;
+    padding: 4px 8px;
+    font-weight: 700;
+}
+.notification-action > button:hover { background: @primary; color: @bg; border-color: @primary; }
+
+.close-button {
+    background: transparent;
+    color: @fg-muted;
+    min-width: 18px; min-height: 18px;
+    margin: 6px 6px 0 0;
+    padding: 0;
+}
+.close-button:hover { background: @crit; color: @bg; }
+
+.floating-notifications { background: transparent; }
+
+/* ══════════════════════════ CONTROL CENTER ══════════════════════════ */
+.control-center {
+    background: @bg;
+    border: 1px solid @primary;
+    padding: 0;
+}
+.control-center .control-center-list { background: transparent; }
+.control-center .control-center-list-placeholder { color: @fg-muted; }
+
+.widget { margin: 0; padding: 8px 12px; }
+
+.widget-label > label { font-weight: 800; color: @bg; }
+.widget-label {
+    background: @primary;
+    padding: 4px 12px;
+}
+
+.widget-buttons-grid { padding: 10px 12px 6px 12px; }
+.widget-buttons-grid flowboxchild { padding: 0; margin: 2px; }
+.widget-buttons-grid flowboxchild > button {
+    background: @bg-alt;
+    color: @fg-dim;
+    border: 1px solid @border;
+    padding: 5px 0;
+    font-weight: 700;
+    min-height: 0;
+}
+.widget-buttons-grid flowboxchild > button:hover { border-color: @primary; color: @primary; }
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+    background: @primary;
+    color: @bg;
+    border-color: @primary;
+}
+
+.widget-volume, .widget-backlight { padding: 4px 12px; }
+.widget-volume > box > label,
+.widget-backlight > label,
+.widget-volume label, .widget-backlight label {
+    color: @fg-dim;
+    font-weight: 700;
+    min-width: 34px;
+}
+scale { padding: 0; margin: 0 4px; }
+scale trough {
+    background: @surface-hi;
+    min-height: 6px;
+    border: none;
+}
+scale highlight { background: @primary; min-height: 6px; }
+.widget-backlight scale highlight { background: @secondary; }
+scale slider {
+    background: @fg;
+    min-width: 4px; min-height: 14px;
+    margin: -4px 0;
+    border: none;
+}
+.widget-volume button {
+    background: transparent; color: @fg-dim; border: none; padding: 0 4px;
+}
+.per-app-volume { background: @bg-alt; padding: 4px 8px; margin-top: 4px; }
+
+.widget-mpris { padding: 8px 12px; }
+.widget-mpris .widget-mpris-player {
+    background: @bg-alt;
+    border: 1px solid @border;
+    border-left: 2px solid @secondary;
+    padding: 8px;
+    margin: 0;
+}
+.widget-mpris .widget-mpris-player .mpris-background { filter: none; opacity: 0; }
+.widget-mpris .widget-mpris-title    { color: @secondary; font-weight: 700; }
+.widget-mpris .widget-mpris-subtitle { color: @fg-dim; }
+.widget-mpris button {
+    background: transparent; color: @fg; border: 1px solid transparent; padding: 2px 6px;
+}
+.widget-mpris button:hover { border-color: @secondary; color: @secondary; }
+.widget-mpris > box > button { background: transparent; color: @fg-muted; }
+
+.widget-title {
+    padding: 8px 12px 4px 12px;
+    border-top: 1px solid @border;
+    margin-top: 6px;
+}
+.widget-title > label { color: @fg-dim; font-weight: 700; }
+.widget-title > button {
+    background: transparent;
+    color: @crit;
+    border: 1px solid alpha(@crit, 0.5);
+    padding: 2px 8px;
+    font-weight: 700;
+}
+.widget-title > button:hover { background: @crit; color: @bg; }
+
+.control-center .notification-row { margin: 3px 12px; }
+.notification-group { background: transparent; }
+.notification-group .notification-group-headers { color: @fg-dim; }
+.blank-window { background: transparent; }
+
+/* ══════════════════════════ MOTION // CYBER ══════════════════════════
+   (window slide is Hyprland's job: hypr/conf/animations.lua)            */
+/* each new notification "boots up": flicker in, cyan flash on the edge */
+.notification-row .notification-background .notification {
+    animation: notif-boot 420ms steps(6) 1;
+    transition: box-shadow 120ms linear, border-color 120ms linear;
+}
+@keyframes notif-boot {
+    0%   { opacity: 0;   box-shadow: 0 0 0 @primary; }
+    20%  { opacity: 0.8; box-shadow: 0 0 14px alpha(@primary, 0.9); }
+    40%  { opacity: 0.2; }
+    60%  { opacity: 1;   box-shadow: 0 0 10px alpha(@secondary, 0.8); }
+    80%  { opacity: 0.6; }
+    100% { opacity: 1;   box-shadow: 0 0 0 alpha(@primary, 0); }
+}
+.notification-row:hover .notification-background .notification { box-shadow: 0 0 8px alpha(@primary, 0.5); }
+/* critical: red alarm strobe on the left edge */
+.notification-row .notification-background .notification.critical { animation: notif-boot 420ms steps(6) 1, alarm 1s steps(1) 420ms infinite; }
+@keyframes alarm { 50% { box-shadow: 0 0 14px alpha(@crit, 0.85); } }
+.widget-buttons-grid flowboxchild > button { transition: all 90ms linear; }
+.widget-buttons-grid flowboxchild > button.toggle:checked { box-shadow: 0 0 8px alpha(@primary, 0.6); }

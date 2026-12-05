@@ -29,6 +29,11 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
--- ── Cursor ────────────────────────────────────────────────────────────
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+-- ── Cursor (per-theme custom Hyprcursor + Xcursor) ────────────────────
+local T = require("conf.theme")
+local cur_theme = T.CURSOR_THEME or "sugrx-cyber"
+local cur_size  = tostring(T.num("CURSOR_SIZE", 28))
+hl.env("XCURSOR_THEME", cur_theme)
+hl.env("HYPRCURSOR_THEME", cur_theme)
+hl.env("XCURSOR_SIZE", cur_size)
+hl.env("HYPRCURSOR_SIZE", cur_size)

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 1920 1200">
+  <!-- Shared backdrop for GRUB + Plymouth. @NAME@ = palette color, filled by build.sh.
+       @LOGO@ is the ROG eye (GRUB only; Plymouth animates its own copy). -->
+  <defs>
+    <linearGradient id="floorfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="@BG@" stop-opacity="1"/>
+      <stop offset="0.55" stop-color="@BG@" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="@BG@" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="@PRIMARY@" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="@PRIMARY@" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.7"/>
+    </radialGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="@PRIMARY@" fill-opacity="0.045"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="1200" fill="@BG@"/>
+
+  <!-- synthwave floor: lines converge on the horizon -->
+  <g stroke="@PRIMARY@" stroke-opacity="0.22" stroke-width="1.4">
+    @FLOOR@
+  </g>
+  <rect x="0" y="700" width="1920" height="500" fill="url(#floorfade)"/>
+  <line x1="0" y1="700" x2="1920" y2="700" stroke="@SECONDARY@" stroke-opacity="0.55" stroke-width="2"/>
+
+  <!-- glow behind the logo -->
+  <ellipse cx="960" cy="330" rx="520" ry="260" fill="url(#halo)"/>
+  @LOGO@
+
+  <!-- HUD corners -->
+  <g stroke="@PRIMARY@" stroke-width="3" fill="none">
+    <path d="M40,130 V40 H130"/>  <path d="M1790,40 H1880 V130"/>
+    <path d="M40,1070 V1160 H130"/><path d="M1790,1160 H1880 V1070"/>
+  </g>
+  <g font-family="@FONT@" font-weight="800" font-size="18" letter-spacing="3">
+    <text x="62" y="78" fill="@PRIMARY@">◢◤ CYBER MACHINE</text>
+    <text x="62" y="104" fill="@FG_DIM@" font-size="14">ROG STRIX G16 // G614JU</text>
+    <text x="1858" y="78" fill="@FG_DIM@" text-anchor="end" font-size="14">@TOPRIGHT@</text>
+    <text x="1858" y="104" fill="@SECONDARY@" text-anchor="end" font-size="14">SECURE LINK // ESTABLISHED</text>
+    <text x="62" y="1136" fill="@OK@" font-size="14">STATUS: NOMINAL</text>
+    <text x="1858" y="1136" fill="@FG_MUTED@" text-anchor="end" font-size="14">SUGRX // ARCH LINUX</text>
+  </g>
+  <!-- tick ruler along the bottom -->
+  <g stroke="@FG_MUTED@" stroke-width="1">@TICKS@</g>
+
+  <rect width="1920" height="1200" fill="url(#scan)"/>
+  <rect width="1920" height="1200" fill="url(#vignette)"/>
+</svg>

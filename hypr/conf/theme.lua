@@ -19,7 +19,8 @@ if f then
         -- match KEY=VALUE, ignoring comments and blank lines
         local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
         if k then
-            T[k] = v:gsub("^#", "") -- strip leading '#' from hex colors
+            v = v:gsub("%s+#.*$", "")  -- drop an inline "  # comment"
+            T[k] = v:gsub("^#", "")    -- strip leading '#' from hex colors
         end
     end
     f:close()
@@ -35,6 +36,11 @@ function T.rgba(key, alpha)
     local hex = T[key] or key
     local a = string.format("%02x", math.floor((alpha or 1) * 255 + 0.5))
     return "rgba(" .. hex .. a .. ")"
+end
+
+-- num("ROUNDING", 0) -> look values from the theme file, with a default
+function T.num(key, default)
+    return tonumber(T[key]) or default
 end
 
 return T

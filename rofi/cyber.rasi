@@ -14,7 +14,7 @@
     spacing: 0;
     margin: 0;
     padding: 0;
-    border-radius: 0;          /* sharp, everywhere */
+    border-radius: @radius;    /* from the active theme (0 = sharp) */
 }
 
 window {

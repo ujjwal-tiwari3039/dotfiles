@@ -1,16 +1,13 @@
 {
   "$schema": "/etc/xdg/swaync/configSchema.json",
-
   "_comment_1": "CYBER MACHINE // swaync = notification popups + control center panel (Super+N).",
   "_comment_2": "Looks: style.css. Reload both: swaync-client -R -rs",
-
   "positionX": "right",
   "positionY": "top",
   "layer": "overlay",
   "layer-shell": true,
   "cssPriority": "user",
   "ignore-gtk-theme": true,
-
   "notification-window-width": 380,
   "notification-icon-size": 32,
   "notification-body-image-height": 120,
@@ -27,7 +24,6 @@
   "keyboard-shortcuts": true,
   "script-fail-notify": true,
   "text-empty": "NO NOTIFICATIONS",
-
   "control-center-width": 420,
   "control-center-margin-top": 6,
   "control-center-margin-right": 6,
@@ -35,7 +31,6 @@
   "control-center-layer": "overlay",
   "control-center-exclusive-zone": true,
   "fit-to-screen": true,
-
   "widgets": [
     "label#header",
     "buttons-grid",
@@ -45,48 +40,86 @@
     "title",
     "notifications"
   ],
-
   "widget-config": {
     "label#header": {
       "text": "◢◤ CONTROL // SUGRX",
       "max-lines": 1
     },
-
     "buttons-grid": {
-      "buttons-per-row": 5,
+      "buttons-per-row": 4,
       "actions": [
-        { "label": "WIFI",  "type": "toggle", "command": "~/.config/hypr/scripts/toggle.sh wifi",  "update-command": "~/.config/hypr/scripts/toggle.sh wifi status" },
-        { "label": "BT",    "type": "toggle", "command": "~/.config/hypr/scripts/toggle.sh bt",    "update-command": "~/.config/hypr/scripts/toggle.sh bt status" },
-        { "label": "DND",   "type": "toggle", "command": "~/.config/hypr/scripts/toggle.sh dnd",   "update-command": "~/.config/hypr/scripts/toggle.sh dnd status" },
-        { "label": "NIGHT", "type": "toggle", "command": "~/.config/hypr/scripts/toggle.sh night", "update-command": "~/.config/hypr/scripts/toggle.sh night status" },
-        { "label": "MIC",   "type": "toggle", "command": "~/.config/hypr/scripts/toggle.sh mic",   "update-command": "~/.config/hypr/scripts/toggle.sh mic status" }
+        {
+          "label": "WIFI",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/toggle.sh wifi",
+          "update-command": "~/.config/hypr/scripts/toggle.sh wifi status"
+        },
+        {
+          "label": "BT",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/toggle.sh bt",
+          "update-command": "~/.config/hypr/scripts/toggle.sh bt status"
+        },
+        {
+          "label": "DND",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/toggle.sh dnd",
+          "update-command": "~/.config/hypr/scripts/toggle.sh dnd status"
+        },
+        {
+          "label": "NIGHT",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/toggle.sh night",
+          "update-command": "~/.config/hypr/scripts/toggle.sh night status"
+        },
+        {
+          "label": "MIC",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/toggle.sh mic",
+          "update-command": "~/.config/hypr/scripts/toggle.sh mic status"
+        },
+        {
+          "label": "KEYS",
+          "type": "toggle",
+          "command": "~/.config/keysound/keysound.sh toggle",
+          "update-command": "~/.config/keysound/keysound.sh panel"
+        },
+        {
+          "label": "AWAKE",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/awake.sh toggle",
+          "update-command": "~/.config/hypr/scripts/awake.sh panel"
+        },
+        {
+          "label": "CLEAN",
+          "command": "swaync-client -cp; ~/.config/hypr/scripts/cleaner.sh --popup"
+        }
       ]
     },
-
     "volume": {
       "label": "VOL",
       "show-per-app": true,
+      "expand-per-app": true,
       "show-per-app-label": true,
       "show-per-app-icon": false,
       "expand-button-label": "▾",
       "collapse-button-label": "▴",
       "empty-list-label": "NO STREAMS"
     },
-
     "backlight": {
       "label": "BRI",
       "device": "nvidia_wmi_ec_backlight",
       "subsystem": "backlight",
       "min": 5
     },
-
     "mpris": {
       "image-size": 48,
       "show-album-art": "always",
       "autohide": true,
-      "blacklist": ["plasma-browser-integration"]
+      "blacklist": [
+        "plasma-browser-integration"
+      ]
     },
-
     "title": {
       "text": "// NOTIFICATIONS",
       "clear-all-button": true,

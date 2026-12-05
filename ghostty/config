@@ -1,12 +1,14 @@
-custom-shader = shaders/cursor_blaze.glsl
-custom-shader-animation = always
-cursor-style = block
-background-opacity = 0.1
-
-# ── CYBER MACHINE (added by the dotfiles setup) ─────────────────────────
-# Colors come from ~/.config/theme/palette.conf via theme/build.sh.
+# ── CYBER MACHINE (dotfiles) ────────────────────────────────────────────
+# Colors, font, background opacity and the cursor-trail shader all come
+# from the active theme (theme/themes/<name>.conf: FONT_MONO, TERM_OPACITY,
+# TERM_SHADER) via theme/build.sh -> themes/cyber-machine + themes/active.conf.
+# Switching theme reloads open terminals too (SIGUSR2).
 theme = cyber-machine
-font-family = JetBrainsMono Nerd Font
+config-file = ?themes/active.conf
+
+cursor-style = block
+# animate the cursor shader only while something changes (not every frame forever)
+custom-shader-animation = true
 font-size = 11
 window-padding-x = 8
 window-padding-y = 6

@@ -5,7 +5,7 @@
 #     L lock   S suspend   E exit (logout)   R reboot   P power off
 #  Reboot / shutdown / logout ask for confirmation (Y / N).
 # ──────────────────────────────────────────────────────────────────────
-pkill -x rofi && exit 0
+. ~/.config/hypr/scripts/_rofi_toggle.sh && rofi_toggle powermenu || exit 0
 
 # Shared rofi look for both menus: one horizontal row, no search box.
 row_theme='
